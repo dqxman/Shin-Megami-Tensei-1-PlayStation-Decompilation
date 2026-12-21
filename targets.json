@@ -1,0 +1,14 @@
+{
+  "en-v1.1": {
+    "role": "primary",
+    "disc": "4870db090d80817bf9fef2900b416588cb290f62b435dc4b98179de34bcabe2e",
+    "SLPS_031.70": "7f8ff1a2b8bad2f6a9e9734207d6df093be0e2c152e098339b7a33bdaaf27794",
+    "DATA.BIN": "e6572b36ef079d22a135f425203e4f7fe95a01d433dbb43bd7501a946e828c69"
+  },
+  "jp": {
+    "role": "reference",
+    "disc": "60ad1f46f85e98b68acfa4f20db18785b8936ba41d9be141b95cec96061bceca",
+    "SLPS_031.70": "3b9906c23a578e24dd68bddbd6815ebcc9048232b830bf5b6788a89924d2efa6",
+    "DATA.BIN": "66ab1f77b98e2c8c1b24cf8c983a0ce1480c4ae1a6a8468d3650d73b4ba99560"
+  }
+}
