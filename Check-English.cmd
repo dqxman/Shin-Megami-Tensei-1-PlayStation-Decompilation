@@ -1,7 +1,7 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
-python check.py
+python tools\check.py
 set "result=%errorlevel%"
 popd
 if not "%result%"=="0" echo Check failed. See details above.

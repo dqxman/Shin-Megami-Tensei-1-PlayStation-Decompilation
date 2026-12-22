@@ -1,7 +1,7 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
-python archive.py --compare
+python tools\archive.py --compare
 set "result=%errorlevel%"
 popd
 if not "%result%"=="0" echo Check failed. See details above.
