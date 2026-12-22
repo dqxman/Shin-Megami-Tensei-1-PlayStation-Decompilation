@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMT I · PlayStation function map</title>
+<style>
+*{box-sizing:border-box}body{background:#0c121b;color:#e7eef5;margin:0;font:15px/1.55 system-ui,sans-serif;--teal:#78e4cd;--dim:#a9b9cd;--line:#293848}
+main{max-width:1290px;padding:32px 4%;margin:auto}header,.tools,nav,footer,.label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;color:var(--teal);font:600 13px monospace;letter-spacing:1.4px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.5px;line-height:1.18;margin:26px 0 10px}h2{font-size:23px;margin:10px 0 4px;line-height:1.24}
+p,summary,footer,.dim{color:var(--dim)}.intro{max-width:820px}b{color:#f9d691;font-weight:600}
+nav{margin:25px 0 18px;justify-content:flex-start;gap:8px}button,input,select{border:1px solid #35465c;border-radius:6px;font:inherit;background:#141f2f;color:inherit;padding:8px 13px}button,select,summary{cursor:pointer}button:hover,button[aria-pressed=true]{background:#1a393a;color:var(--teal);border-color:#467a74}button:disabled{opacity:.45;cursor:default}
+.tools{margin-bottom:14px}input{flex:1;min-width:180px}input::placeholder{color:#94a6bd}select{max-width:100%}
+section{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);gap:16px;align-items:start}
+.panel,aside{border:1px solid var(--line);background:#111b29;border-radius:9px;overflow:hidden}aside{padding:20px;position:sticky;top:12px}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}th,.label,small{font:600 11px/1.5 system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#9db0c6}th{background:#162334}
+td{font-size:14px}td:last-child,th:last-child{text-align:right}td button{padding:0;border:0;background:none;text-align:left;color:#e4edf9}tr:has(button):hover,tr.selected{background:#1b313e;cursor:pointer}tr.selected{box-shadow:inset 3px 0 var(--teal)}
+code{color:var(--teal);font:14px ui-monospace,Consolas,monospace}.scroll{overflow:auto}footer{padding:11px 14px;font-size:13px}footer button{padding:4px 10px}
+dl{display:grid;grid-template-columns:1fr auto;border-block:1px solid var(--line);padding:12px 0;gap:6px;font-size:14px}dt{color:var(--dim)}dd{margin:0}aside p{margin:12px 0 16px}#sites{max-height:170px;overflow:auto;margin-top:8px}#sites code{display:block;margin:4px 0}details{margin-top:20px;padding:14px 0;border-top:1px solid var(--line)}summary{font-weight:600}details p{margin:12px 0}
+@media(max-width:900px){section{grid-template-columns:1fr}aside{position:static;grid-row:1}main{padding:20px 3%}td,th{padding:9px}#sites{max-height:76px}}
+</style>
+<main>
+<header><span>SMT I &nbsp; / &nbsp; PLAYSTATION</span><span>ENGLISH v1.1 &nbsp; · &nbsp; SLPS_031.70</span></header>
+<h1>Function map</h1>
+<p class="intro" id="intro"></p>
+<nav id="modes" aria-label="View"><button>Reviewed</button><button>Direct targets</button><button>All candidates</button></nav>
+<div class="tools">
+<input id="query" aria-label="Search function map" placeholder="Search battle, movies, an address…">
+<select id="mod" aria-label="Module"><option value="">All modules</option></select>
+<select id="group" aria-label="System"><option value="">All systems</option></select>
+<button id="clear">Reset</button></div>
+<section>
+<div class="panel">
+<div class="scroll"><table><thead><tr><th>Module</th><th>Address</th><th>Function</th><th>Calls in</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer><span id="count" aria-live="polite"></span><div><button id="prev">Previous</button> <button id="next">Next</button></div></footer>
+</div>
+<aside id="details" aria-live="polite"></aside>
+</section>
+<details><summary>How to read the map and shared memory</summary>
+<p>Main addresses refer to the boot executable. OV0 to OV7 are separate DATA.BIN blocks that appear to load at <code>80117790</code>. An address alone cannot identify a function in that shared area. Use the module and address together. Offsets are relative to the executable or to DATA.BIN, never the raw disc.</p>
+<p>Reviewed labels describe observed references and tests. A direct target is the destination of at least one static JAL instruction. Calls in counts instruction sites, not executions. Frame-only candidates may be fragments. Indirect calls and tail jumps are omitted. Main calls into the shared slot stay unassigned. None of these counts measure decompilation progress.</p>
+<div class="scroll"><table><thead><tr><th>Module</th><th>Observed clues</th><th>Scan start</th><th>End, exclusive</th><th>Starts</th></tr></thead><tbody id="ranges"></tbody></table></div></details>
+</main>
+<script>
+const [all,modules,refs,total]=/*DATA*/null;
+const $=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US');
+const tabs=Array.from($('modes').children), pageSize=14;
+let mode=0,page=0,selected='Main8003022C';
+$('intro').innerHTML='<b>'+all.filter(r=>r[4]).length+' reviewed entries</b> across nine code regions. Explore '+fmt(all.length)+' possible starts and '+fmt(total)+' direct call sites. Select a row to see its evidence.';
+for(const m of modules){
+ $('mod').add(new Option(m.id+' · '+m.role,m.id));
+ $('ranges').insertAdjacentHTML('beforeend','<tr><td>'+m.id+'</td><td>'+m.role+'</td><td><code>'+m.lo+'</code></td><td><code>'+m.end+'</code></td><td>'+fmt(all.filter(r=>r[0]===m.id).length)+'</td></tr>');
+}
+for(const g of [...new Set(all.map(r=>r[3]))].sort()) $('group').add(new Option(g,g));
+function detail(r){
+ const [mod,a,file,group,name,evidence,n,site,why]=r;
+ const m=modules.find(x=>x.id===mod), hits=refs[mod+a]||[];
+ $('details').innerHTML='<div class="label">'+mod+' · '+group+'</div><h2>'+(name||'Candidate '+a)+'</h2><code>0x'+a+'</code><p>'+why+'</p><dl><dt>'+(mod==='Main'?'EXE':'DATA.BIN')+' offset</dt><dd><code>'+file+'</code></dd>'+(site?'<dt>Reference site</dt><dd><code>'+site+'</code></dd>':'')+'<dt>Module base</dt><dd><code>'+m.room+'</code></dd></dl><small>Entry evidence</small><p>'+evidence+'</p><small>Incoming call sites · '+n+'</small><div id="sites">'+(hits.length?hits.map(x=>'<code>'+x+'</code>').join(''):'<span class="dim">No resolved direct call in this scan.</span>')+'</div>';
+}
+function draw(){
+ const q=$('query').value.toLowerCase().trim().replace(/^0x/,'');
+ tabs.forEach((t,i)=>t.setAttribute('aria-pressed',i===mode));
+ const result=all.filter(r=>(mode===2||(mode===1?r[6]>0:r[4]))&&(!$('mod').value||$('mod').value===r[0])&&(!$('group').value||$('group').value===r[3])&&(!q||r.join(' ').toLowerCase().includes(q)));
+ const start=page*pageSize,list=result.slice(start,start+pageSize);
+ const active=list.find(r=>r[0]+r[1]===selected)||list[0];
+ $('rows').innerHTML='';
+ if(active){selected=active[0]+active[1];detail(active)}else{$('details').textContent='No results. Try All candidates or reset the filters.'}
+ for(const r of list){
+  const row=document.createElement('tr');row.className=r===active?'selected':'';
+  row.innerHTML='<td>'+r[0]+'</td><td><code>'+r[1]+'</code></td><td><button>'+(r[4]||'func_'+r[1])+'</button></td><td>'+r[6]+'</td>';
+  row.onclick=()=>{selected=r[0]+r[1];for (const x of $('rows').children)x.className='';row.className='selected';detail(r)};
+  $('rows').appendChild(row);
+ }
+ $('count').textContent=result.length?fmt(start+1)+'–'+fmt(start+list.length)+' of '+fmt(result.length):'0 results';
+ $('prev').disabled=page===0;$('next').disabled=start+pageSize>=result.length;
+}
+tabs.forEach((t,i)=>t.onclick=()=>{mode=i;page=0;draw()});
+for (const id of ['query','mod','group']) $(id).oninput=()=>{page=0;draw()};
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
+$('clear').onclick=()=>{for(const id of ['query','mod','group'])$(id).value='';mode=page=0;selected='Main8003022C';draw()};
+draw()
+</script></html>

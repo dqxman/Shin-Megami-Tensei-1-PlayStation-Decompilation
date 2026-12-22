@@ -1,0 +1,210 @@
+<style>
+#book{--gold:#f9d691;--blue:#a7c5fc;--muted:#182638;font-variant-numeric:tabular-nums}
+#book .kicker{font:600 12px/1.5 monospace;color:var(--teal);letter-spacing:1.3px;text-transform:uppercase}
+#book .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 14px}
+#book .filterbar>*{min-width:0;font-size:14px}
+#book .filterbar input{flex:1 1 235px}
+#book .split{display:grid;grid-template-columns:minmax(245px,30%) minmax(0,1fr);gap:18px;align-items:start}
+#book .booklist,#book .sheet{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#101b29;min-width:0}
+#book .booklist{position:sticky;top:12px}
+#book .ribbon{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 14px;background:#162435;flex-wrap:wrap}
+#book .ribbon select{font-size:13px;padding:5px 9px}
+#bookList{overflow-y:auto;max-height:min(73vh,850px);scrollbar-color:#3a5168 #0d1722}
+#book .person{width:100%;display:grid;grid-template-columns:34px 1fr 39px;align-items:center;text-align:left;gap:6px;padding:10px 13px;border:0;border-bottom:1px solid #243346;border-radius:0;background:transparent}
+#book .person:hover{background:#1d3043}
+#book .person[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal);background:#183637;color:var(--teal)}
+#book .person em{font:13px monospace;color:var(--dim)}
+#book .person strong{font-size:15px;overflow-wrap:anywhere}
+#book .person span{display:block;color:var(--dim);font-size:12px}
+#book .person b{font-size:12px;text-align:right}
+#book .shead{padding:20px 22px;background:linear-gradient(112deg,#163239,#112034 74%);border-bottom:1px solid var(--line)}
+#book .headrow,#book .crosslinks{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#book .crosslinks{justify-content:flex-start;gap:8px}
+#book .sheet h2{font-size:clamp(28px,3.5vw,40px);letter-spacing:-1px;margin:4px 0}
+#book .jp{color:#b8cadd;font:14px/1.7 system-ui}
+#book .vital{display:flex;gap:20px}
+#book .vital strong{font-size:25px;display:block;line-height:1.1}
+#book .sbody{padding:18px 22px}
+#book .facts{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--dim)}
+#book h3{font-size:17px;margin:0 0 8px}
+#book .part{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#book .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 20px}
+#book .meteritem>div{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:4px}
+#book .meteritem i{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}
+#book .meteritem u{display:block;height:100%;background:var(--teal)}
+#book .minor{color:var(--dim);font-size:13px;line-height:1.55}
+#book .derived{margin-top:15px;display:flex;gap:4px 16px;flex-wrap:wrap}
+#book .derived strong{color:var(--blue)}
+#book .skillrow{display:grid;grid-template-columns:34px 1fr minmax(68px,auto) 58px;gap:9px;align-items:center;padding:7px 0;font-size:14px;border-top:1px solid #243346}
+#book .skillrow b{text-align:right}
+#book .skillrow button{padding:0;border:0;background:none;text-align:left;color:var(--teal);font-weight:600}
+#book .skillrow button:hover{text-decoration:underline}
+#book .affs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#book .affs div{border-radius:5px;background:var(--muted);padding:7px 9px;font-size:12px;color:var(--dim)}
+#book .affs strong{display:block;color:#edf4ff;font-size:14px}
+#book .affs .resist strong{color:var(--teal)}
+#book .affs .weak strong{color:#ffab91}
+#book .affs .special strong{color:#c1afff}
+#book .jump{font:13px monospace;color:var(--teal);background:none;border:0;padding:4px 8px 4px 0}
+#book .jump:hover{text-decoration:underline}
+#book .crosslinks button{font-size:13px;padding:7px 10px}
+#book .crosslinks button:first-child{background:#21443f;color:var(--teal);border-color:#398174}
+#book .note{color:var(--gold);font-size:13px;margin-top:10px}
+#book button:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media(max-width:940px){#book .affs{grid-template-columns:repeat(3,1fr)}#book .metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#book .split{grid-template-columns:minmax(0,1fr)}#book .booklist{position:static}#bookList{max-height:190px}#book .shead,#book .sbody{padding:15px}#book .filterbar select{flex:1 1 125px}}
+@media(max-width:480px){#book .affs{grid-template-columns:repeat(2,1fr)}#book .skillrow{grid-template-columns:24px 1fr 58px}#book .skillrow .affname{display:none}#book .vital strong{font-size:22px}}
+</style>
+<div id="book">
+<h1>Demon compendium</h1>
+<p class="intro">Search by name, race, skill or decimal ID. Choose a record to see its battle stats, then try that enemy in the AI or combat tools. English names are working labels alongside the Japanese text.</p>
+<div class="filterbar">
+<input type="search" id="bookSearch" aria-label="Name, race, skill or ID" placeholder="Try Pixie, ジャック, Dia or 113">
+<select id="bookRace" aria-label="Filter by race"><option value="">All races</option></select>
+<select id="bookPool" aria-label="Record group"><option value="">All battle records</option><option value="field">Encounter table</option><option value="extra">IDs 256–293</option><option value="fiend">Fiends</option></select>
+<select id="bookWeak" aria-label="Filter by weakness"><option value="">Any weakness</option></select>
+<button id="bookClear">Reset</button></div>
+<div class="split">
+<div class="booklist"><div class="ribbon"><span id="bookFound" class="kicker" aria-live="polite"></span><select id="bookSort" aria-label="Sort results"><option value="id">ID order</option><option value="name">Name A–Z</option><option value="level">Level ↓</option><option value="hp">HP ↓</option></select></div>
+<div id="bookList" aria-label="Demon records"></div></div>
+<div class="sheet" id="bookDetail">
+<div class="shead">
+<div class="headrow"><div><div id="bookClass" class="kicker"></div><h2 id="bookName" aria-live="polite"></h2><div id="bookJP" class="jp" lang="ja"></div></div><div class="vital" id="bookVitals"></div></div>
+<div class="facts" id="bookFacts"></div><div class="note" id="bookNote" hidden></div>
+</div>
+<div class="sbody">
+<h3>Base stats</h3><div class="metrics" id="bookStats"></div>
+<div class="derived minor" id="bookDerived"></div>
+<div class="part">
+<div class="headrow"><h3>Skills and enemy AI</h3><span class="minor" id="bookBasic"></span></div>
+<div id="bookSkills"></div>
+<p class="minor">Percentages show the first choice across 256 rolls. A blocked spell or missing target can change the final command. Select a skill to find other users.</p>
+</div>
+<div class="part">
+<div class="headrow"><h3>Resistances</h3><span class="minor" id="bookAffinity"></span></div>
+<div class="affs" id="bookAffs"></div>
+<p class="minor" style="margin-top:8px">100% means normal scaling. Lower values reduce the effect. Orange marks a weakness. Special protection and battle scripts can change the result.</p>
+</div>
+<div class="part"><h3>Encounters and rewards</h3>
+<p id="bookAreas" class="minor"></p><p id="bookDrop" class="minor"></p>
+<div class="crosslinks" style="margin-top:14px"><button id="bookAI">Try enemy AI ↗</button><button id="bookXP">Check rewards ↗</button><button id="bookRows">Find encounter rows ↗</button></div>
+</div>
+<div class="part"><div class="kicker" id="bookAddress"></div>
+<button class="jump" data-pc="8004B690">Name lookup ↗</button>
+<button class="jump" data-pc="8004B9B8">Stat formulas ↗</button>
+<button class="jump" data-pc="8004AC2C">Affinity row ↗</button>
+<button class="jump" data-pc="80124094">Attack count ↗</button></div>
+</div>
+</div>
+<div class="sheet sbody" id="bookEmpty" hidden><h2>No matches</h2><p>Try a shorter name or clear a filter.</p><button id="bookAgain">Clear filters</button></div>
+</div>
+<details><summary>Reading the data and the extra name entries</summary>
+<p>293 populated records appear here. Slot 255 has zero level and HP, so it is excluded. Names can repeat across records. A level and ID distinguish the versions. The names below have pointers beyond the 294 battle slots and have no matching stat records in this table.</p>
+<p id="bookExtra" lang="ja"></p>
+<p>The resident name tables are shared by the two discs. English spellings and race names are editorial search labels. The 16 resistance labels follow the PS1 column order. The listed stats describe the initial unit, before any separate battle effects. Percentages assume equally likely byte values.</p>
+</details>
+</div>
+<script>
+function connectBook(){
+ const [entries,skills,cols,extra]=/*COMPENDIUM*/null;
+ const el=id=>document.getElementById('book'+id),put=(id,s)=>el(id).textContent=s;
+ const pct=n=>Number((n*100/256).toFixed(2))+'%';
+ const norm=x=>String(x).normalize('NFKD').toLowerCase().replace(/[\s\u0300-\u036f'’・._-]/g,'');
+ const fiend=d=>d.id>=291, race=d=>fiend(d)?'Fiend':d.race;
+ const available=entries.filter(d=>d.id!==255);
+ const attr=x=>x===0?'Null':x<=8?x*12.5+'%':x<=12?(x-6)*50+'%':['Half reflect','Reflect','Absorb'][x-13];
+ const names=['Strength','Intelligence','Magic','Vitality','Agility','Luck'];
+ const secondary=['Attack','Accuracy','Defense','Evasion','Magic attack','Magic effect'];
+ let current=113;
+ const add=(root,tag,s,cls='')=>{const x=document.createElement(tag);x.textContent=s;x.className=cls;root.append(x);return x};
+ for(const name of [...new Set(available.map(race))].sort())el('Race').add(new Option(name,name));
+ cols.forEach((s,i)=>{if(available.some(d=>d.aff[i]>8&&d.aff[i]<13))el('Weak').add(new Option('Weak to '+s,i))});
+ put('Extra',extra.map(([i,x])=>i+' '+x).join('   ·   '));
+ for(const d of available){
+  d.search=[d.name,d.jp,d.raceJP,race(d),...(fiend(d)?['魔人']:[]),...d.skills.flatMap(k=>skills[k]?[skills[k].name,skills[k].jp]:[])].map(norm);
+ }
+ function show(d){
+  current=d.id;
+  put('Class','ID '+String(d.id).padStart(3,'0')+'   /   '+race(d)+'   /   '+d.alignment);
+  put('Name',d.name);put('JP',(fiend(d)?'魔人':d.raceJP)+'　'+d.jp);
+  put('Vitals','');
+  for(const [label,v] of [['Level',d.level],['HP',d.hp],['MP',d.mp]]){
+   const x=add(el('Vitals'),'div','');add(x,'small',label);add(x,'strong',v);
+  }
+  put('Facts','');
+  const hits=Object.keys(d.hits).join(', ')||'Special (0x8000)';
+  for(const s of ['Attack count · '+hits,'AI pattern '+d.pattern,'Alignment byte '+d.alignmentByte])add(el('Facts'),'span',s);
+  const note=fiend(d)?'Fiend is the reference classification. This record stores class 0 (Deity).':d.id===265?'Belial’s stored row 51 contains sixteen zero codes. Its live encounter behavior needs confirmation.':d.id>=256?'High-ID record. Ordinary encounter rows use one-byte IDs.':'';
+  el('Note').hidden=!note;put('Note',note);
+  put('Stats','');put('Derived','');
+  d.stats.forEach((v,i)=>{
+   const x=add(el('Stats'),'div','','meteritem'),line=add(x,'div','');
+   add(line,'span',names[i]);add(line,'b',v);
+   add(add(x,'i',''),'u','').style.width=Math.min(100,v*2.5)+'%';
+   const s=add(el('Derived'),'span',secondary[i]+' ');add(s,'strong',d.derived[i]);
+  });
+  put('Basic','Basic attack · '+pct(d.weights[0]));put('Skills','');
+  d.skills.forEach((k,j)=>{
+   const s=skills[k],x=add(el('Skills'),'div','','skillrow');
+   add(x,'span',s?k:'—','minor');
+   const title=add(x,'div','');
+   if(s){
+    const button=add(title,'button',s.name);
+    button.onclick=()=>{clear();el('Search').value=s.name;render();el('Search').focus()};
+    add(title,'div',s.jp+'  ·  '+(s.id<64?s.cost+' MP':'Power '+s.power),'minor');
+   }else add(title,'span','Empty slot','minor');
+   add(x,'span',s?cols[s.aff]:'','affname minor');add(x,'b',pct(d.weights[j+1]));
+  });
+  put('Affinity','Row '+d.row);put('Affs','');
+  d.aff.forEach((v,i)=>{
+   const x=add(el('Affs'),'div',cols[i],v>=13?'special':v>8?'weak':v<8?'resist':'');
+   x.title='Column '+i+' · Code '+v;add(x,'strong',attr(v));
+  });
+  put('Areas',d.areas.length?'Encounter rows · '+d.areas.map(([a,c])=>a+' ('+c+'/16)').join('  ·  '):'Absent from the 56 ordinary encounter rows.');
+  put('Drop',d.dropRolls?'Item '+d.drop+' · '+d.dropRolls+' of 256 rolls pass the first drop check ('+pct(d.dropRolls)+').':'No item roll in the ordinary reward routine.');
+  put('Address','Record 0x'+d.address+'   /   26 bytes');
+  el('Rows').disabled=!d.areas.length;
+  for(const b of el('List').children)b.setAttribute('aria-pressed',+b.dataset.record===current);
+ }
+ function render(){
+  const term=norm(el('Search').value),r=el('Race').value,w=el('Weak').value,p=el('Pool').value,sort=el('Sort').value;
+  const found=available.filter(d=>(!r||race(d)===r)&&(!w||(d.aff[w]>8&&d.aff[w]<13))&&
+    (!p||(p==='field'?d.areas.length:p==='extra'?d.id>=256:fiend(d)))&&
+    (!term||(/^\d+$/.test(term)?d.id===+term:d.search.some(x=>x.includes(term)))));
+  if(sort==='name')found.sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  if(sort==='level'||sort==='hp')found.sort((a,b)=>b[sort]-a[sort]);
+  put('Found',found.length+' / '+available.length);put('List','');
+  el('Detail').hidden=!found.length;el('Empty').hidden=!!found.length;
+  if(!found.length)return;
+  const focus=found.find(d=>d.id===current)||found[0];
+  let target;
+  for(const d of found){
+   const b=add(el('List'),'button','','person');b.dataset.record=d.id;b.onclick=()=>show(d);
+   add(b,'em',String(d.id).padStart(3,'0'));
+   const x=add(b,'div','');add(x,'strong',d.name);add(x,'span',race(d));
+   add(b,'b','Lv '+d.level);
+   if(d===focus)target=b;
+  }
+  show(focus);
+  el('List').scrollTop=target.offsetTop-el('List').firstElementChild.offsetTop-el('List').clientHeight/3;
+ }
+ function clear(){
+  for(const id of ['Search','Race','Weak','Pool'])el(id).value='';
+  el('Sort').value='id';
+ }
+ function reset(){clear();current=113;render()}
+ for(const id of ['Race','Weak','Pool','Sort'])el(id).onchange=render;
+ el('Search').oninput=render;el('Clear').onclick=el('Again').onclick=reset;
+ const by=id=>document.getElementById(id);
+ for(const menu of ['dId','cId'])for(const opt of by(menu).options){
+  const d=entries[+opt.value];opt.textContent=d.id+' · '+d.name+' · Lv '+d.level;
+ }
+ function send(tab,field){
+  by(tab).click();by(field).value=current;by(field).dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ el('AI').onclick=()=>send('aiBtn','dId');
+ el('XP').onclick=()=>{send('combatBtn','cId');by('cId').scrollIntoView({block:'center'})};
+ el('Rows').onclick=()=>{by('homeBtn').click();by('lookup').value=current;by('lookupBtn').click();by('lookup').scrollIntoView({block:'center'})};
+ reset();
+}
+</script>

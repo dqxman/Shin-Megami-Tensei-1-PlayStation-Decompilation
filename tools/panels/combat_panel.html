@@ -1,0 +1,121 @@
+<style>
+#combat .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#combat .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin-top:16px}
+#combat .controls label{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#combat .controls input{flex-basis:100%;margin:3px 0}
+#combat .hero{font-size:clamp(25px,3.2vw,36px);letter-spacing:-1px;margin:8px 0}
+#combat .numbers{display:flex;gap:22px;flex-wrap:wrap}
+#combat .numbers strong{display:block;font-size:25px;line-height:1.2;color:var(--teal)}
+#combat .result p{font-size:14px;margin:6px 0}
+#combat .hd h2{margin:3px 0}
+#combat article{display:flex;flex-direction:column}
+#combat .result{margin-top:auto}
+#combat .block{padding-bottom:18px}
+#combat .bar{position:relative;margin:5px 0 9px;background:#253649;border-radius:6px;overflow:hidden;height:8px}
+#combat .bar i{display:block;height:100%;background:var(--teal)}
+#combat #cEnemyBar{background:#e9bb76}
+#combat .hint{margin:8px 0}
+#combat #cReset{font-size:14px}
+#combat .titleRow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0 8px}
+#combat .titleRow h1{margin:0}
+@media(max-width:840px){#combat .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){#combat .controls{grid-template-columns:1fr}}
+</style>
+<div id="combat">
+<div class="titleRow"><h1>Combat lab</h1><button id="cReset">Reset examples</button></div>
+<p class="intro">Follow a turn in Shin Megami Tensei I. Change one value at a time to see what the English PlayStation code does. Each panel isolates one calculation. Select an address to see its place in the function map.</p>
+<div class="grid">
+<article>
+<div class="block"><div class="hd"><div><div class="tag">01 &nbsp; / &nbsp; Initiative</div><h2>Who acts first?</h2></div><select id="cRow" aria-label="Party position"><option>Front row</option><option>Back row</option></select></div>
+<div class="controls" id="cSpeed"></div>
+<p class="hint">The front row adds half the party member’s speed, rounded up. Each enemy rolls twice and keeps the second score. This example uses a regular attack.</p></div>
+<div class="result"><div class="hero" id="cOrder" aria-live="polite"></div>
+<div class="line">Party member <b id="cPS"></b></div><div class="bar"><i id="cPartyBar"></i></div>
+<div class="line">Enemy <b id="cES"></b></div><div class="bar"><i id="cEnemyBar"></i></div>
+<button class="jump" data-pc="80122538">80122538 &nbsp; Turn queue ↗</button></div>
+</article>
+<article>
+<div class="block"><div class="hd"><div><div class="tag">02 &nbsp; / &nbsp; Accuracy</div><h2>Does it connect?</h2></div></div>
+<div class="controls" id="cHit"></div>
+<p class="hint">For an ordinary physical attack, the game compares one byte to a threshold. The chance below assumes all 256 values are equally likely. Certain commands and conditions skip this check.</p></div>
+<div class="result"><div class="hero" id="cOutcome" aria-live="polite"></div><div class="bar"><i id="cChance"></i></div><p id="cOdds"></p>
+<button class="jump" data-pc="80122908">80122908 &nbsp; Accuracy check ↗</button></div>
+</article>
+<article>
+<div class="block"><div class="hd"><div><div class="tag">03 &nbsp; / &nbsp; Damage</div><h2>How much gets through?</h2></div>
+<select id="cKind" aria-label="Damage type"><option>Physical</option><option>Magic</option></select></div>
+<div class="controls" id="cPhys"></div><div class="controls" id="cMagic" hidden></div>
+<div class="line" style="margin-top:14px"><label for="cAffinity">Affinity</label><select id="cAffinity"></select></div>
+<p class="hint">Assumes a hit, neutral stat adjustments and no special protection. This stops before guard, HP limits and any special skill handler.</p></div>
+<div class="result"><div class="hero" id="cAmount" aria-live="polite"></div><p id="cBreakdown"></p>
+<button class="jump" id="cPowerLink" data-pc="80122F30">80122F30 &nbsp; Physical base ↗</button> &nbsp; <button class="jump" data-pc="8012369C">8012369C &nbsp; Scaling ↗</button></div>
+</article>
+<article>
+<div class="block"><div class="hd"><div><div class="tag">04 &nbsp; / &nbsp; Rewards</div><h2>What does one defeat earn?</h2></div><select id="cId" aria-label="Enemy record"></select></div>
+<div class="controls" id="cXP"></div>
+<p class="hint">Try IDs from the Battle explorer. The list includes all 294 record slots, including possible placeholders. XP is for one party member. Money and MAG go toward the battle totals.</p></div>
+<div class="result"><div class="numbers" aria-live="polite"><div><small>XP</small><strong id="cExp"></strong></div><div><small>Money</small><strong id="cMoney"></strong></div><div><small>MAG</small><strong id="cMag"></strong></div></div>
+<p id="cDrop"></p><p class="hint">The item roll is preliminary. Inventory limits and later checks can still prevent the award.</p>
+<button class="jump" data-pc="80123EF0">80123EF0 &nbsp; Experience ↗</button> &nbsp; <button class="jump" data-pc="80123E28">80123E28 &nbsp; Item roll ↗</button></div>
+</article>
+</div>
+<article class="wider"><div class="tag">Code trail &nbsp; / &nbsp; Battle menu</div>
+<div class="steps">
+<div><small>State 8 → 9</small><h3>Fight</h3><p>Collect commands and build one queue. Equal scores keep the earlier slot first.</p><button class="jump" data-pc="8011A040">8011A040 ↗</button></div>
+<div><small>State 10</small><h3>Talk</h3><p>Interaction results can change who acts or remove an enemy. Dialogue choices still need tracing.</p><button class="jump" data-pc="8012372C">8012372C ↗</button></div>
+<div><small>State 11</small><h3>Escape</h3><p>The check uses party speed and luck against the first active enemy. Special restrictions can block escape.</p><button class="jump" data-pc="80122774">80122774 ↗</button></div>
+<div><small>State 12</small><h3>Auto</h3><p>Automatic combat has a separate setup path. Individual command decisions remain under review.</p><button class="jump" data-pc="80119B64">80119B64 ↗</button></div>
+</div></article>
+<p class="hint">Local analysis • English v1.1 • 35 combat routines tested against the disc. These examples illustrate selected paths. Critical hits remain unconfirmed.</p>
+</div>
+<script>
+(()=>{
+ const records=/*REWARDS*/null, el=id=>document.getElementById(id);
+ const labels=['Blocked','12.5%','25%','37.5%','50%','62.5%','75%','87.5%','100%','150%','200%','250%','300%','Half redirect','Full redirect','Absorb'];
+ labels.forEach((text,i)=>el('cAffinity').add(new Option(i+' · '+text,i)));
+ records.forEach(([level],i)=>el('cId').add(new Option('ID '+i+' · Lv '+level,i)));
+ const inputs=[];
+ function slider(root,id,text,max,value,min=0){
+  const lab=document.createElement('label'),out=document.createElement('b'),s=document.createElement('input');
+  s.type='range';s.min=min;s.max=max;s.value=value;s.id=id;s.setAttribute('aria-label',text);
+  lab.append(text,out,s);el(root).append(lab);inputs.push({s,out,value});
+ }
+ slider('cSpeed','cA','Party speed',40,16);slider('cSpeed','cB','Enemy speed',40,19);
+ slider('cSpeed','cR','Party roll',15,5);slider('cSpeed','cS','Enemy roll kept',15,6);
+ slider('cHit','cAcc','Accuracy',150,42);slider('cHit','cEv','Evasion',150,58);slider('cHit','cByte','Roll',255,50);
+ slider('cPhys','cAttack','Attack',250,40,1);slider('cPhys','cDef','Defense',250,20,1);
+ slider('cMagic','cPow','Spell power',255,30,1);slider('cMagic','cCaster','Caster magic',150,32,1);
+ slider('cMagic','cRes','Target magic',150,16);slider('cMagic','cGuard','Target defense',250,32,1);
+ slider('cXP','cLevel','Party level',99,20,1);slider('cXP','cDie','Item roll',255,18);
+ const v=id=>+el(id).value, put=(id,x)=>el(id).textContent=x, width=(id,p)=>el(id).style.width=p+'%';
+ const f=Math.floor, div=(n,d)=>{d=d||1;return f(n/d)+Number(n%d>=f(d/2))};
+ const reward=(k,x)=>k<8?k*x:f(x/8)*(k-7);
+ function refresh(){
+  inputs.forEach(({s,out})=>out.textContent=s.value);
+  const speed=v('cA'),a=2*speed+v('cR')+(el('cRow').selectedIndex?0:div(speed,2)),b=2*v('cB')+v('cS');
+  put('cOrder',a===b?'Tie · Party acts first':a>b?'Party acts first':'Enemy acts first');
+  put('cPS',a);put('cES',b);width('cPartyBar',a*100/115);width('cEnemyBar',b*100/115);
+  const diff=v('cEv')-v('cAcc')+24,q=diff<0?0:div(diff,4),limit=q*div(q,2),n=Math.max(0,256-limit);
+  put('cOutcome',(v('cByte')>=limit?'Hit':'Miss')+' · '+Number((n*100/256).toFixed(2))+'% chance to hit');
+  width('cChance',100*n/256);put('cOdds',diff<0?'Automatic pass. No roll is consumed.':'Threshold '+limit+' · '+n+' of 256 rolls pass. Equal rolls count as hits.');
+  const magic=el('cKind').selectedIndex===1,atk=v('cAttack'),code=v('cAffinity');
+  el('cMagic').hidden=!magic;el('cPhys').hidden=magic;
+  const base=Math.max(0,(magic?div(v('cPow')*v('cCaster'),div(v('cGuard'),8)+v('cRes')):div(atk*(4+div(atk,4)),v('cDef')))-1);
+  const dmg=code<=8?f(base*code/8):code<=12?f(base*(2+code-8)/2):code===13?f(base/2):base;
+  put('cAmount',dmg+(code===15?' HP absorbed':code>=13?' redirected':' damage'));
+  put('cBreakdown',base+' base · '+labels[code]+(code===13||code===14?' to attacker':''));
+  const pc=magic?'801230B0':'80122F30';el('cPowerLink').dataset.pc=pc;put('cPowerLink',pc+(magic?'   Skill base ↗':'   Physical base ↗'));
+  const id=v('cId'),[level,x,k,item,m,g]=records[id],diffLv=v('cLevel')-level;
+  let xp=reward(x,level*4);
+  if(diffLv>=4)xp=f(xp/f(diffLv/4));if(diffLv<0)xp*=2**Math.min(5,f(-diffLv/4));
+  put('cExp',Math.max(1,xp));put('cMoney',reward(m,level*8));put('cMag',id<185?0:reward(g,level*4));
+  const threshold=f(k*k/2);
+  put('cDrop',k?('Item '+item+' · '+(threshold+1)+' of 256 rolls pass. Roll '+v('cDie')+(v('cDie')<=threshold?' passes.':' fails.')):'No item check for this record.');
+ }
+ function reset(){
+  inputs.forEach(({s,value})=>s.value=value);el('cKind').selectedIndex=el('cRow').selectedIndex=0;
+  el('cId').value=200;el('cAffinity').value=8;refresh();
+ }
+ el('cReset').onclick=reset;el('combat').addEventListener('input',refresh);el('combat').addEventListener('change',refresh);reset();
+})();
+</script>

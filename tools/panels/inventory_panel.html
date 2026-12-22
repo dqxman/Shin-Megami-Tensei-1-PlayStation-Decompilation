@@ -1,0 +1,235 @@
+<style>
+#inv{--layer:#111c2b;--stroke:#304058;--cream:#ffda8b;font-variant-numeric:tabular-nums}
+#inv .ig{display:grid;gap:15px;grid-template-columns:minmax(218px, .78fr) minmax(0,1fr) minmax(0,1.15fr);align-items:start;margin-top:15px}
+#inv .icard{min-width:0;border-radius:12px;background:var(--layer);border:1px solid var(--stroke);overflow:hidden;padding:16px}
+#inv .icard h2{margin:0 0 6px;line-height:1.22;font-size:22px;overflow-wrap:anywhere}
+#inv .ik{font:600 12px/1.6 monospace;letter-spacing:1px;text-transform:uppercase;color:var(--teal)}
+#inv .ir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#inv .between{justify-content:space-between}
+#inv label,#inv .minor{font-size:13px;color:var(--dim);line-height:1.5}
+#inv .ir>label{flex:1 1 95px}
+#inv label>select,#inv label>input{display:block;width:100%;margin-top:3px}
+#inv input,#inv select,#inv button{min-width:0;max-width:100%;font-size:14px;padding:7px 9px}
+#inv .rule{margin-top:15px;padding-top:14px;border-top:1px solid var(--stroke)}
+#inv .ibar{margin:18px 0 8px}
+#inv .ibar input{flex:1 1 200px}
+#inv .ilist{padding:0}
+#inv .ilist .ir{padding:12px;background:#172638}
+#invList{max-height:620px;overflow-y:auto;scrollbar-color:#426075 #101823}
+#invList button{width:100%;border:0;border-radius:0;border-top:1px solid #25354a;background:transparent;display:grid;grid-template-columns:30px 1fr auto;text-align:left;align-items:center;padding:10px;gap:6px}
+#invList button[aria-pressed=true]{background:#19383e;box-shadow:inset 3px 0 var(--teal);color:var(--teal)}
+#invList button:hover{background:#23314a}
+#invList button small{font:12px monospace;color:var(--dim)}
+#invList button strong{overflow-wrap:anywhere;font-size:14px}
+#invList button span{font-size:12px;color:var(--cream)}
+#inv .head{background:linear-gradient(125deg,#204144,#13243b);margin:-16px -16px 12px;padding:16px}
+#inv .head h2{font-size:27px;margin:6px 0}
+#inv .metric{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:5px 0;font-size:14px}
+#inv .metric strong{text-align:right}
+#inv .positive,#inv .res{color:var(--teal)}
+#inv .negative,#inv .weak{color:#ffad90}
+#inv .special{color:#cdb6ff}
+#inv .primary{background:var(--teal);color:#0b2726;border:0;font-weight:700;width:100%;padding:10px}
+#inv .primary:hover{background:#b6ffef}
+#inv .slots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#inv .slots button{text-align:left;overflow-wrap:anywhere;font-size:13px}
+#inv .slots span{display:block;color:var(--dim);font-size:11px}
+#inv .slots button:hover span{color:var(--teal)}
+#inv .aff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+#inv .aff div{background:#19293c;padding:6px;border-radius:5px;font-size:12px;overflow-wrap:anywhere}
+#inv .aff strong{display:block;font-size:14px}
+#inv .inums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#inv .mini{margin-top:10px;line-height:1.6}
+#inv summary{cursor:pointer;color:#c8dbee;font-size:14px}
+#inv details{margin-top:12px}
+#inv code{font-size:12px;overflow-wrap:anywhere}
+#inv .quantity{width:67px;flex:none}
+#inv .example{margin:14px 0}
+#invNotice{color:var(--cream);margin-top:7px}
+#inv button:focus-visible,#inv select:focus-visible{outline:2px solid white;outline-offset:-2px}
+@media(max-width:1030px){#inv .ig{grid-template-columns:minmax(200px,.75fr) minmax(0,1fr)}#inv .profile{grid-column:1/-1}#inv .slots,#inv .profile .aff{grid-template-columns:repeat(4,minmax(0,1fr))}#invList{max-height:490px}}
+@media(max-width:660px){#inv .ig{grid-template-columns:minmax(0,1fr)}#invList{max-height:205px}#inv .slots{grid-template-columns:repeat(2,minmax(0,1fr))}#inv .profile .aff{grid-template-columns:repeat(3,minmax(0,1fr))}#inv .ibar select{flex:1 1 120px}}
+</style>
+<div id="inv">
+<h1>Inventory &amp; equipment</h1>
+<p class="intro">Explore the 256 item IDs, try a loadout and compare its stats with the next swap. This is a practice bag for one character. It never opens or changes a save.</p>
+<div class="ir example"><span class="ik">Reset to example</span><button id="invFire">Fire resistance</button><button id="invGun">Unload a gun</button><button id="invRare">Megido Fire</button><button id="invHeal">Magic Stone</button><button id="invReset">Reset lab</button></div>
+<div class="ir ibar">
+<input type="search" id="invFind" placeholder="Name, Japanese text or ID" aria-label="Search by name or ID">
+<select id="invType" aria-label="Item category"><option value="">All categories</option></select>
+<select id="invPool" aria-label="Inventory filter"><option value="">Full catalog</option><option value="own">Bag + equipped</option><option value="wear">Can equip</option><option value="on">Equipped only</option></select>
+<button id="invClear">Clear filters</button></div>
+<div class="ig">
+<div class="icard ilist"><div class="ir between"><span id="invCount" class="ik"></span><select id="invOrder" aria-label="Sort"><option value="id">By ID</option><option value="name">A to Z</option><option value="power">Power ↓</option></select></div><div id="invList"></div></div>
+<div class="icard" id="invEmpty" hidden><h2>No matches</h2><p class="minor">Try a shorter name or clear the filters.</p><button id="invAgain" style="margin-top:12px">Show all</button></div>
+<div class="icard" id="invCard">
+<div class="head"><div class="ik" id="invKind"></div><h2 id="invName"></h2><p lang="ja" id="invJP"></p></div>
+<div id="invDetails"></div>
+<div class="rule">
+<div class="ir between"><label for="invQty">In bag · 0 to 99</label><input id="invQty" class="quantity" type="number" min="0" max="99"></div>
+<div id="invOwned" class="minor mini"></div>
+<div id="invAction" style="margin-top:9px"><button id="invEquip" class="primary">Equip</button></div>
+<div class="minor" id="invNotice" role="status"></div>
+</div>
+<div id="invPreview" class="rule"></div>
+<div class="rule">
+<label>Price setting<select id="invPrice"><option value="100">Flag 236 off · ×100</option><option value="10">Flag 236 on · ×10</option></select></label>
+<div id="invPrices"></div><p class="minor">Zero fields appear as a dash. Prices alone do not prove shop availability.</p>
+<details><summary>Record and code</summary><div id="invRaw" class="minor mini"></div><button id="invMap" style="margin-top:8px">Open item lookup ↗</button></details>
+</div>
+</div>
+<div class="icard profile">
+<div class="ir between"><h2>Character</h2><button id="invStrip">Unequip all</button></div>
+<div class="ir"><label>Profile<select id="invRole"><option value="0">Hero · male</option><option value="1">Heroine · female</option><option value="2">Ally · male</option><option value="3">Ally · female</option></select></label>
+<label>Alignment<select id="invAlign"><option>Law</option><option selected>Neutral</option><option>Chaos</option></select></label></div>
+<div class="ir" style="margin-top:6px"><label>Level<input type="number" min="1" max="99" id="invLevel"></label><label>Position<select id="invRow"><option value="0">Front row</option><option value="1">Back row</option></select></label></div>
+<details><summary>Base stats &amp; equipment bonuses</summary><div class="inums mini" id="invBase"></div><div class="minor mini" id="invBoost"></div></details>
+<p class="minor mini" id="invMessage" role="status"></p>
+<div class="rule"><div class="ik">Equipped · choose a slot to inspect</div><div id="invSlots" class="slots mini"></div></div>
+<div class="rule"><div class="ik">Current stats</div><div id="invStats"></div></div>
+<div class="rule"><div class="ik">Current resistances</div><div id="invAff" class="aff"></div><p class="minor">100% is normal. Lower is better. For example, 25% fire means 20 of 80 fire damage at this step. A status multiplier is separate from the final success chance.</p></div>
+</div></div>
+<details><summary>What the lab models</summary>
+<p class="minor mini">English names are working translations. Japanese labels use the resident glyph table. The price switch shows both values without guessing the event that toggles it. Guide summaries are identified separately from tested effects. Character profiles select the game's HP and MP formulas. The ally profiles allow hypothetical tests. The catalog lets you try an item even with an empty bag. Changing profiles or alignment returns incompatible gear to the bag. A stack cannot exceed 99, so free space before removing an item from a full stack. Reloading the page clears this practice inventory.</p>
+</details>
+</div>
+<script>
+/*LOGIC*/
+function connectInventory(){
+ const db=/*ITEMS*/null;
+ const {derive,allowed,clamp,affinity}=gearEngine(db),items=db.items;
+ const el=k=>document.getElementById('inv'+k),put=(k,v)=>el(k).textContent=v;
+ const add=(p,tag,s,cls='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=s;p.append(x);return x};
+ const line=(p,k,v,cls='')=>{const d=add(p,'div','','metric');add(d,'span',k);add(d,'strong',v,cls)};
+ const labels=['Max HP','Max MP','Sword attack','Sword accuracy','Gun attack','Gun accuracy','Defense','Evasion','Magic attack','Magic effect'];
+ const slots=['Sword','Gun','Helmet','Body armor','Gloves','Boots','Ammo'];
+ const prefix=['STR','INT','MAG','VIT','AGI','LUK'];
+ const inputs=db.stats.map((s,i)=>{const label=add(el('Base'),'label',s),x=add(label,'input','');x.type='number';x.min=1;x.max=40;x.onchange=()=>{x.value=Math.max(1,clamp(x.value,40));render()};return x});
+ for(const s of db.types)el('Type').add(new Option(s,s));
+ let selected=122,eq=[],bag=[],mode=0,align='Neutral';
+ const sex=()=>mode%2?'Female':'Male',can=x=>allowed(x,sex(),align);
+ const stats=a=>derive(a,inputs.map(x=>+x.value),+el('Level').value,Math.min(mode,2),+el('Row').value);
+ const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ .’'_-]/g,'');
+ function tiles(p,arr){
+  p.textContent='';
+  arr.forEach((v,j)=>{const t=add(p,'div',db.cols[j]);add(t,'strong',affinity(v),v>=13?'special':v>8?'weak':v<8?'res':'')});
+ }
+ function clear(){for(const k of ['Find','Type','Pool'])el(k).value='';el('Order').value='id'}
+ function inspect(x){selected=x;put('Notice','');render(true)}
+ function render(scroll=false){
+  const current=stats(eq),scope=el('Pool').value,q=norm(el('Find').value.trim()),kind=el('Type').value;
+  const list=items.filter(x=>(!kind||kind===x.type)&&(!q||(/^\d+$/.test(q)?x.id===+q:[x.name,x.jp].some(s=>norm(s).includes(q))))&&
+    (!scope||(scope==='wear'?can(x):scope==='on'?eq.includes(x.id):bag[x.id]||eq.includes(x.id))));
+  if(el('Order').value==='name')list.sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  if(el('Order').value==='power')list.sort((a,b)=>(b.power||0)-(a.power||0));
+  put('Count',list.length+' / 256');put('List','');el('Card').hidden=!list.length;el('Empty').hidden=!!list.length;
+  if(list.length&&!list.some(x=>x.id===selected)){selected=list[0].id;scroll=true;put('Notice','')}
+  let focus;
+  for(const x of list){
+   const b=add(el('List'),'button','');b.onclick=()=>inspect(x.id);b.setAttribute('aria-pressed',x.id===selected);
+   add(b,'small',String(x.id).padStart(3,'0'));add(b,'strong',x.name);add(b,'span',eq.includes(x.id)?'On':bag[x.id]?'×'+bag[x.id]:'');
+   if(x.id===selected)focus=b;
+  }
+  if(focus&&scroll)el('List').scrollTop=focus.offsetTop-el('List').firstElementChild.offsetTop-el('List').clientHeight/3;
+  put('Slots','');
+  eq.forEach((v,j)=>{
+   const b=add(el('Slots'),'button',v<0?'Empty':items[v].name);
+   add(b,'span',slots[j]);b.onclick=()=>{clear();el('Type').value=slots[j];inspect(v<0?items.find(x=>x.slot===j).id:v)};
+  });
+  put('Stats','');current.values.forEach((v,j)=>line(el('Stats'),labels[j],v));
+  put('Boost',current.stats.map((s,j)=>prefix[j]+' '+s+' (+'+(s-inputs[j].value)+')').join('  ·  '));
+  tiles(el('Aff'),current.aff);
+  if(!list.length)return;
+  const x=items[selected],id=x.id,on=eq.includes(id),gear=x.slot>=0;
+  put('Name',x.name);put('Kind','ID '+id+' / '+x.type);put('JP',x.jp);put('Details','');
+  const p=el('Details');
+  if(gear){
+   line(p,'Wearer',x.sex);line(p,'Alignment',x.align);
+   if(x.aff){line(p,'Defense',x.power);line(p,'Evasion',x.aim);add(p,'div','This piece alone','ik mini');tiles(add(p,'div','','aff'),x.aff)}
+   else{
+    line(p,'Attack',x.power);
+    if(x.slot!==6){line(p,'Accuracy',x.aim);line(p,'Hit pattern',x.hits?x.hits.join(', '):'Special')}
+    if(x.slot===6)line(p,'Attack type',x.column);
+    if(x.slot===1)add(p,'p',id>=78?'Works without ammo at 7/8 accuracy.':'Requires ammunition for attack and accuracy.','minor');
+   }
+   if(x.note)line(p,x.source,x.note);
+   const plus=x.bonus.map((v,j)=>v?prefix[j]+' +'+v:'').filter(Boolean);
+   if(plus.length)add(p,'div',plus.join(' · '),'positive mini');
+  }else{
+   if(x.use)line(p,'Use flags',x.use);
+   if(x.note){add(p,'div',x.source,'ik mini');add(p,'p',x.note,'mini')}
+   else add(p,'p','Story item. Its event script has not been traced.','minor');
+   if(x.code!==undefined)line(p,'Effect code',x.code);
+  }
+  el('Qty').value=bag[id];put('Owned','Equipped '+Number(on)+'  ·  Total '+(bag[id]+Number(on)));
+  el('Action').hidden=!gear;el('Equip').disabled=!can(x)&&!on;
+  put('Equip',on?'Unequip':!can(x)?'Incompatible with this profile':bag[id]?'Equip from bag':'Try a sample copy');
+  put('Preview','');el('Preview').hidden=!gear;
+  if(gear){
+   const prev=el('Preview');add(prev,'div',on?'If removed':'If equipped','ik');
+   if(!can(x)&&!on)add(prev,'p','Requires '+x.sex.toLowerCase()+' wearer and '+x.align.toLowerCase()+' alignment.','minor');
+   else{
+    const next=eq.slice();next[x.slot]=on?-1:id;
+    if(!on&&eq[x.slot]>=0)add(prev,'p','Replaces '+items[eq[x.slot]].name+'.','minor');
+    const test=stats(next);let count=0;
+    const compare=(a,b,names,aff=false)=>a.forEach((v,j)=>{
+      const w=b[j];if(v===w)return;
+      const fmt=aff?affinity:String;
+      line(prev,names[j],fmt(v)+' → '+fmt(w),aff?'special':w>v?'positive':'negative');count++;
+    });
+    compare(current.stats,test.stats,prefix);compare(current.values,test.values,labels);compare(current.aff,test.aff,db.cols,true);
+    if(!count)add(prev,'p','No change to the displayed stats.','minor');
+   }
+  }
+  put('Prices','');for(const s of ['buy','sell'])line(el('Prices'),s==='buy'?'Buy':'Sell',x[s]?(x[s]*+el('Price').value).toLocaleString('en-US'):'—');
+  put('Raw','');add(el('Raw'),'code','0x'+x.addr+'  /  '+x.raw);
+  if(x.handler)add(el('Raw'),'p','Handler 0x'+x.handler);
+  if(gear)line(el('Raw'),'Effect mask','0x'+x.flags.toString(16).padStart(4,'0'));
+ }
+
+ function changeProfile(strip=false){
+  const next=+el('Role').value,a=el('Align').value;
+  const remove=eq.filter(i=>i>=0&&(strip||!allowed(items[i],next%2?'Female':'Male',a)));
+  if(remove.some(i=>bag[i]>=99)){
+   el('Role').value=mode;el('Align').value=align;
+   put('Message','Free bag space for '+items[remove.find(i=>bag[i]>=99)].name+' first.');return;
+  }
+  mode=next;align=a;
+  for(const id of remove){eq[items[id].slot]=-1;bag[id]++}
+  put('Message',remove.length?remove.length+' item(s) returned to the bag.':'');
+  put('Notice','');render();
+ }
+ el('Equip').onclick=()=>{
+  const x=items[selected],j=x.slot,old=eq[j];
+  if(j<0||!can(x))return;
+  if(old>=0&&bag[old]>=99){put('Notice','Free one bag space for '+items[old].name+' first.');return}
+  if(old>=0)bag[old]++;
+  if(old===selected)eq[j]=-1;
+  else{if(bag[selected]>0)bag[selected]--;eq[j]=selected}
+  put('Notice','');put('Message',x.name+(old===selected?' returned to the bag.':' equipped.'));render();
+ };
+ el('Qty').onchange=()=>{bag[selected]=clamp(el('Qty').value);put('Notice','');render()};
+ for(const k of ['Role','Align'])el(k).onchange=()=>changeProfile();
+ el('Strip').onclick=()=>changeProfile(true);
+ el('Level').onchange=()=>{el('Level').value=Math.max(1,clamp(el('Level').value));render()};
+ for(const k of ['Type','Pool','Order','Row','Price'])el(k).onchange=()=>{put('Notice','');render(true)};
+ el('Find').oninput=()=>{put('Notice','');render(true)};
+ el('Clear').onclick=el('Again').onclick=()=>{clear();render(true)};
+ el('Map').onclick=()=>{
+  const by=id=>document.getElementById(id);
+  by('indexBtn').click();by('clear').click();by('mod').value='Main';by('query').value='8004B3B8';by('query').dispatchEvent(new Event('input'));
+ };
+ function demo(which){
+  clear();mode=0;align=which==='rare'?'Law':'Neutral';
+  el('Role').value=0;el('Align').value=align;el('Level').value=20;el('Row').value=0;el('Price').value=100;
+  for(const x of inputs)x.value=10;
+  eq=[0,which==='rare'?78:64,96,-1,144,160,80];
+  bag=Array(256).fill(0);bag[122]=1;bag[178]=3;bag[180]=1;
+  selected=which==='fire'?122:which==='heal'?178:80;
+  put('Notice','');put('Message',selected===80?'Select Unequip to see the change in gun stats.':'');
+  render(true);
+ }
+ for(const [k,d] of [['Fire','fire'],['Gun','gun'],['Rare','rare'],['Heal','heal'],['Reset','fire']])el(k).onclick=()=>demo(d);
+ demo('fire');
+}
+</script>

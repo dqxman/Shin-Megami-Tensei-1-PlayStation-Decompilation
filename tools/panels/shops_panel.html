@@ -1,0 +1,186 @@
+<style>
+#shop{--mint:#78e4cd;--gold:#f9d691;font-variant-numeric:tabular-nums}
+#shop .sflex{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#shop .spread{justify-content:space-between}
+#shop .scols{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(310px,1fr);align-items:start;gap:16px}
+#shop .scard{border-radius:13px;background:#111c2b;border:1px solid #304058;overflow:hidden}
+#shop .pad{padding:18px}
+#shop .scap{color:var(--mint);font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase}
+#shop .bar{background:linear-gradient(117deg,#19393d,#18273e 74%);padding:14px 18px;margin:18px 0 16px;gap:14px}
+#shop .bar label{flex:1 1 110px}
+#shop .bar label:nth-child(1){flex-basis:220px}
+#shop .bar label:nth-child(3){flex-basis:150px}
+#shop .bar label>*{display:block;width:100%;margin-top:4px}
+#shop input,#shop select,#shop button{min-width:0;max-width:100%;font-size:14px;padding:8px 10px}
+#shop select{color:#e7eef5}
+#shop #shCash{font-weight:700;color:var(--gold)}
+#shop #shFind{flex:1 1 144px}
+#shop .scard p,#shop label,#shop .sfine{font-size:13px;line-height:1.5;color:var(--dim)}
+#shop .srow{display:grid;grid-template-columns:minmax(0,1fr) 54px 83px;align-items:center;text-align:left;gap:8px;padding:10px 17px;width:100%}
+#shop .srow>*:nth-child(n+2){text-align:right}
+#shop button.srow{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:11px 17px}
+#shop .srow strong{overflow-wrap:anywhere}
+#shop button.srow:hover,#shop button.srow[aria-pressed=true]{background:#1b343f;box-shadow:inset 3px 0 var(--mint)}
+#shop .srow span span{display:block}
+#shop .srow>strong{color:var(--gold)}
+#shop #shList{max-height:505px;overflow:auto}
+#shop #shItem{font-size:25px;margin:5px 0;overflow-wrap:anywhere}
+#shop .sline{border-top:1px solid #304058;margin-top:15px;padding-top:14px}
+#shop .nums{display:grid;grid-template-columns:1fr auto;gap:7px;font-size:14px}
+#shop .nums strong{text-align:right}
+#shop .nums span{color:#acbed4}
+#shop #shAfter{font-size:19px;color:var(--mint)}
+#shop #shQty{width:64px;flex:none;text-align:center}
+#shop .action{background:var(--mint);color:#0a2526;font-weight:700;border:0;padding:11px;flex:auto;overflow-wrap:anywhere}
+#shop .action:hover{background:#a0f8e5}
+#shop #shNote,#shop #shWarn{color:var(--gold);margin:10px 0}
+#shop #shLog{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+#shop #shLog li{padding:8px 0;border-top:1px solid var(--line)}
+#shop .examples{margin-top:12px}
+#shop .examples button{font-size:13px;padding:5px 9px}
+#shop #shRecord{margin:10px 0 0}
+#shop .qtyrow{margin:12px 0}
+#shop #shAck{display:block;margin:6px 0 12px}
+#shop [type=checkbox]{vertical-align:middle}
+#shop .loc{margin:9px 0 0}
+@media(max-width:815px){#shop .scols{grid-template-columns:minmax(0,1fr)}#shop #shList{max-height:236px}#shop .pad{padding:13px}#shop .srow{grid-template-columns:minmax(0,1fr) 40px 73px}#shop .bar{padding:12px}}
+</style>
+<div id="shop">
+<h1>Shop &amp; economy</h1>
+<p class="intro">Browse 40 stock lists and trade with the same practice bag as Inventory. Changes last until you reset or reload. No save file is touched.</p>
+<div class="sflex examples"><span class="sfine">Reset to example</span>
+<button id="shDemo">Armor shopping</button><button id="shNear">Nearly full wallet</button><button id="shWorn">Sell worn gear</button></div>
+<div class="sflex scard bar">
+<label>Stock list<select id="shStock"></select></label>
+<label>Wallet · 0 to 999,999<input id="shCash" type="number" min="0" max="999999" value="25000"></label>
+<label>Price setting<select id="shScale"><option value="100">Flag 236 off · ×100</option><option value="10">Flag 236 on · ×10</option></select></label>
+</div>
+<div class="scols">
+<div class="scard">
+<div class="pad">
+<div class="sflex"><button id="shBuy">Buy</button><button id="shSell">Sell</button><input type="search" id="shFind" placeholder="Name, Japanese text or ID" aria-label="Search items"><button id="shClear">Clear</button></div>
+<p class="loc" id="shLoc"></p></div>
+<div class="srow scap"><span id="shCount"></span><span>Held</span><span>Unit</span></div>
+<div id="shList"></div>
+<div class="pad sfine" id="shInfo"></div>
+</div>
+<div>
+<div class="scard pad" id="shDetail">
+<div class="sflex spread"><span class="scap" id="shKind"></span><span id="shId" class="sfine"></span></div>
+<h2 id="shItem"></h2><p id="shJapanese" lang="ja"></p>
+<p class="loc" id="shOwned"></p><p id="shWear"></p>
+<div class="sline nums"><span>Unit price</span><strong id="shUnit"></strong><span id="shLimitLabel"></span><strong id="shLimit"></strong></div>
+<div class="sflex qtyrow"><label for="shQty">Quantity</label><button id="shSub" aria-label="One less">−</button><input id="shQty" min="1" max="99" type="number" value="1"><button id="shAdd" aria-label="One more">+</button><button id="shMax">Max</button></div>
+<div class="nums"><span id="shAmount"></span><strong id="shTotal"></strong><span>Wallet after trade</span><strong id="shAfter"></strong></div>
+<p id="shWarn" role="status"></p>
+<label id="shAck" hidden><input type="checkbox" id="shConfirm"> <span id="shConsent"></span></label>
+<div class="sflex"><button id="shGo" class="action"></button><button id="shInspect">Open in Inventory</button></div>
+<p id="shRecord"></p>
+</div>
+<div class="scard pad" style="margin-top:14px"><div class="scap">Receipts</div><p id="shNote" role="status"></p><ol id="shLog"></ol></div>
+</div></div>
+<details><summary>How to read the shop data</summary>
+<p>List numbers follow the game’s stock table. Category titles describe the contents. Several lists have identical stock, and their town names and story triggers are still unconfirmed. Searching in Buy checks all lists. Clear returns to your selected list. The first byte is the final index, so a value of 3 gives four entries.</p>
+<p>Held counts the practice bag and this character’s equipment. The game counts the active human party. The sale list excludes gems and event items. Certain flagged items cannot be sold while worn. The sale limit rounds up and the wallet stops at 999,999, so the final item may pay less. The lab requests confirmation for that loss and for removing worn gear.</p>
+<p>Both prices use the same flag. Changing it manually keeps the same wallet and bag for comparison. That switch and the editable starting wallet are practice controls. The lab does not model when the story changes the flag. Inventory examples reset the shared items and price setting. Shop examples also reset the wallet and receipts.</p>
+<button id="shMap">Find purchase code in the function map</button></details>
+</div>
+<script>
+/*LOGIC*/
+function connectShops(inv){
+ const lists=/*STOCK*/null;
+ const $=k=>document.getElementById('sh'+k),put=(k,v)=>$(k).textContent=v;
+ const items=inv.items,num=n=>n.toLocaleString('en-US'),two=n=>String(n).padStart(2,'0');
+ const label=i=>{const a=lists[i].ids;return a.every(n=>n<64)?'Melee':a.every(n=>n>=64&&n<96)?'Guns & ammo':a.every(n=>n>=96&&n<176)?'Armor':'Supplies'};
+ const listName=i=>'#'+two(i)+' · '+label(i)+' ('+lists[i].ids.length+')';
+ for(const s of lists)$('Stock').add(new Option(listName(s.id),s.id));
+ let list=12,id=122,mode='buy',money=25000,q=1,history=[];
+ const worn=i=>Number(inv.eq.includes(i)),held=i=>inv.bag[i]+worn(i);
+ const ids=[...new Set(lists.flatMap(s=>s.ids))].sort((a,b)=>a-b);
+ const source=i=>lists.filter(s=>s.ids.includes(i)).map(s=>'#'+two(s.id)).join(', ');
+ const norm=v=>String(v).normalize('NFKC').toLowerCase().replace(/[ .’'_-]/g,'');
+ const matches=(i,v)=>/^\d+$/.test(v)?i===Number(v):[items[i].name,items[i].jp].some(t=>norm(t).includes(v));
+ const quote=()=>shopQuote(items[id],inv.scale,money,inv.bag[id],worn(id),q,mode);
+ const div=(tag,t,cls='')=>{let node=document.createElement(tag);node.textContent=t;node.className=cls;return node};
+ function receipt(msg=''){
+  put('Note',msg||(!history.length?'Your last five trades will appear here.':''));
+  put('Log','');for(const line of history)$('Log').append(div('li',line));
+ }
+ function detail(reset=true){
+  if(reset)$('Confirm').checked=false;
+  const x=items[id],buy=mode==='buy',r=quote();
+  put('Item',x.name);put('Japanese',x.jp);put('Kind',x.type);put('Id','ID '+id);
+  put('Owned','Bag '+inv.bag[id]+' · Equipped '+worn(id)+' · Total '+held(id));
+  put('Wear',x.slot<0?'':inv.can(x)?'Fits the current character.':'This character cannot equip it. You can still buy it.');
+  put('Unit',num(r.unit));put('LimitLabel',buy?'Maximum purchase':'Maximum sale');put('Limit',r.max);
+  $('Qty').value=q;$('Sub').disabled=q<=1;$('Add').disabled=q>=r.max;$('Max').disabled=!r.max;
+  put('Amount',buy?'Purchase total':'Listed sale total');put('Total',num(r.total));put('After',r.ok?num(r.after):'—');
+  let msg='';
+  if(!r.ok){
+   if(buy)msg=held(id)+q>99?'The 99-copy limit includes equipped gear.':'You need '+num(r.total-money)+' more to buy this quantity.';
+   else msg=r.lock&&r.remove?'This item is locked while equipped.':money===999999?'The wallet is full.':'Choose a quantity up to '+r.max+'.';
+  }else if(r.loss)msg='The wallet can accept only '+num(r.after-money)+'. You lose '+num(r.loss)+' of the listed total.';
+  else if(r.remove)msg='The sale will take the equipped copy off your character.';
+  put('Warn',msg);
+  const check=r.ok&&(r.remove||r.loss>0);
+  $('Ack').hidden=!check;
+  put('Consent',r.remove&&r.loss?'Remove equipment and accept the reduced payment.':r.remove?'Unequip this copy and sell it.':'Accept the reduced payment.');
+  $('Go').disabled=!r.ok||(check&&!$('Confirm').checked);
+  put('Go',(buy?'Buy ':'Sell ')+q+' × '+x.name);
+  put('Record',source(id)?'Stocked on '+source(id):'No matching entry in the 40 stock lists.');
+ }
+ function render(start=false){
+  const buy=mode==='buy',s=lists[list],query=norm($('Find').value.trim());
+  $('Stock').value=list;$('Stock').disabled=!buy;$('Cash').value=money;$('Scale').value=inv.scale;
+  $('Buy').setAttribute('aria-pressed',buy);$('Sell').setAttribute('aria-pressed',!buy);
+  const data=(buy?(query?ids:s.ids):items.filter(x=>x.id<228&&held(x.id)).map(x=>x.id)).filter(i=>!query||matches(i,query));
+  put('Loc',!buy?'Sell from the shared bag and equipped slots.':query?'Searching all 40 stock lists.':'List #'+two(list)+' · 0x'+s.addr+(s.duplicate!==null?' · Same stock as #'+two(s.duplicate):''));
+  put('Count',data.length+' item'+(data.length===1?'':'s'));put('List','');
+  $('Detail').hidden=!data.length;
+  if(!data.length){put('Info',query?'No matches. Clear the search to return.':'No sellable items. Buy an item or reset to an example.');return}
+  if(!data.includes(id)){id=data[0];start=true}
+  let selected;
+  for(const i of data){
+   const x=items[i],b=div('button','','srow'),title=div('span','');
+   title.append(div('strong',x.name),div('span',query&&buy?source(i):x.type+' · '+i,'sfine'));
+   b.append(title,div('span',held(i)),div('strong',num(x[mode]*inv.scale)));
+   b.setAttribute('aria-pressed',i===id);b.onclick=()=>{id=i;render(true)};
+   $('List').append(b);if(i===id)selected=b;
+  }
+  put('Info',buy?'Held includes equipped copies. Search by name or ID to find an item across all lists.':'The sale starts at the maximum allowed quantity. Reduce it to keep copies.');
+  if(start){q=buy?1:Math.max(1,quote().max);$('List').scrollTop=selected.offsetTop-$('List').firstElementChild.offsetTop}
+  detail();
+ }
+ function select(m){mode=m;$('Find').value='';render(true)}
+ $('Stock').onchange=()=>{list=+$('Stock').value;id=lists[list].ids[0];select('buy')};
+ $('Buy').onclick=()=>select('buy');$('Sell').onclick=()=>select('sell');
+ $('Find').oninput=()=>render(true);$('Clear').onclick=()=>select(mode);
+ $('Scale').onchange=()=>{inv.scale=+$('Scale').value;inv.sync();render(true)};
+ $('Cash').onchange=()=>{money=Math.min(999999,Math.max(0,Math.trunc(+$('Cash').value)||0));render(true)};
+ const set=n=>{q=Math.min(99,Math.max(1,Math.trunc(n)||1));detail()};
+ $('Qty').onchange=()=>set(+$('Qty').value);$('Sub').onclick=()=>set(q-1);$('Add').onclick=()=>set(q+1);$('Max').onclick=()=>set(quote().max);
+ $('Confirm').onchange=()=>detail(false);
+ $('Go').onclick=()=>{
+  const r=quote(),x=items[id],buy=mode==='buy';
+  if(!r.ok||((r.remove||r.loss)&&!$('Confirm').checked))return;
+  const old=money;
+  if(r.remove){inv.eq[x.slot]=-1;inv.bag[id]++}
+  inv.bag[id]+=buy?q:-q;money=r.after;
+  history.unshift((buy?'Bought ':'Sold ')+q+' × '+x.name+' · '+(buy?'−':'+')+num(Math.abs(money-old))+' · Balance '+num(money));
+  history=history.slice(0,5);inv.sync();receipt();render(true);
+ };
+ $('Inspect').onclick=()=>{document.getElementById('invBtn').click();inv.focus(id)};
+ $('Map').onclick=()=>{
+  const by=id=>document.getElementById(id);
+  by('indexBtn').click();by('clear').click();by('mod').value='OV4';by('query').value='8011D668';by('query').dispatchEvent(new Event('input'));
+ };
+ function example(which){
+  inv.reset();list=12;history=[];money=which===1?999950:25000;id=[122,178,96][which];
+  if(which===0)inv.bag[122]=0;
+  inv.sync();receipt();select(which?'sell':'buy');
+ }
+ for(const [i,k] of ['Demo','Near','Worn'].entries())$(k).onclick=()=>example(i);
+ example(0);
+ return ()=>render(true);
+}
+</script>

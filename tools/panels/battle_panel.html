@@ -1,0 +1,137 @@
+<style>
+[hidden]{display:none!important}#switch{margin:18px 0 0}#switch button{border-radius:22px;padding:7px 16px}
+#lab h1{margin-top:24px}#lab .intro{max-width:740px}
+#lab .grid{display:grid;grid-template-columns:1.38fr 1fr;gap:16px;margin-top:22px;align-items:start}
+#lab article{border-radius:12px;background:#111c2a;border:1px solid var(--line);padding:21px;min-width:0}
+#lab .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#lab h2{margin:4px 0 0}#lab .tag{font-size:12px;font-weight:600;letter-spacing:1px;color:#85e6d2;text-transform:uppercase}
+#lab input[type=range]{width:100%;min-width:0;margin:12px 0 6px;padding:0;accent-color:var(--teal)}
+#lab .line{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#lab .line button{padding:4px 10px}#lab .line select{padding:5px 8px;min-width:100px}
+#lab .scale{display:flex;justify-content:space-between;color:var(--dim);font-size:12px}
+#lab .hero{font:600 41px/1.18 system-ui;letter-spacing:-1.5px;color:var(--teal);margin:12px 0 0}
+#lab .result{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#lab .meter{height:9px;border-radius:6px;overflow:hidden;background:#2a384c;margin:12px 0}
+#lab .meter i{height:100%;display:block;background:var(--teal);border-radius:5px}
+#lab .slots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:18px 0 12px}
+#lab .slots button{border:1px solid transparent;border-radius:6px;padding:10px 0;background:var(--shade);color:#0b1823;font:600 15px monospace}
+#lab .slots button[aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
+#lab .pick{display:grid;grid-template-columns:72px 1fr 74px;gap:10px;width:100%;align-items:center;padding:6px 9px;background:none;border:1px solid transparent;text-align:right}
+#lab .pick:hover,#lab .pick[aria-pressed=true]{background:#192a3d;border-color:#354e62}
+#lab .pick span:first-child{text-align:left;font:15px monospace;color:var(--shade)}
+#lab .pick .meter{margin:4px 0}#lab .pick i{background:var(--shade)}
+#lab .hint{font-size:13px;color:var(--dim);margin:12px 0 4px}
+#lab .group{display:flex;align-items:flex-end;gap:6px;padding:12px 0 0}
+#lab .group div{text-align:center;flex:1;font:12px system-ui;color:var(--dim)}
+#lab .group i{display:block;margin:5px auto;background:#f1c67d;max-width:46px;border-radius:4px 4px 0 0}
+#lab .group strong{color:#f8d598}#lab .check{display:block;margin:12px 0}#lab input[type=checkbox]{accent-color:var(--teal);min-width:auto}
+#lab .jump{font:13px monospace;color:var(--teal);background:transparent;border:0;padding:3px 0}#lab .jump:hover{text-decoration:underline}
+#lab .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:12px}
+#lab .steps h3{font-size:16px;margin:6px 0}#lab .steps p{font-size:14px;margin-bottom:8px}
+#lab .steps>div{padding:12px 0 0;border-top:2px solid #365d65}
+#lab .keys{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#lab .keys input{min-width:95px;width:120px;padding:5px 8px;max-width:130px}
+#lab .keys button{padding:4px 10px}#lab .hint a{color:var(--teal)}
+#lab label{font-size:14px}#lab .wider{margin-top:16px}#lab .choice{padding:14px 0 0;margin:10px 0 0;border-top:1px solid var(--line)}
+#lab button:focus-visible{outline:2px solid white}
+@media(max-width:920px){#lab .grid{grid-template-columns:minmax(0,1fr)}#lab .steps{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#lab article{padding:14px}#lab .steps{grid-template-columns:1fr}#lab .slots{grid-template-columns:repeat(4,1fr)}#switch button{font-size:14px}}
+</style>
+<nav id="switch" aria-label="Workspace"><button id="homeBtn" aria-pressed="true">Battle explorer</button><button id="indexBtn" aria-pressed="false">Function map</button></nav>
+<div id="lab">
+<h1>Dungeon encounters</h1>
+<p class="intro">Explore 56 encounter rows and 182 enemy IDs from your English disc. Change a row to see which enemies can appear. The meter models a separate check that happens first.</p>
+<div class="grid">
+<article>
+<div class="hd"><div><div class="tag">Enemy selection</div><h2>Who appears?</h2></div><div class="line">
+<button id="backRow" aria-label="Previous row">&#8592;</button><select id="tableNum" aria-label="Encounter row"></select><button id="nextRow" aria-label="Next row">&#8594;</button></div></div>
+<p class="hint">One slot is drawn from 16. Repeated IDs are more likely. Select any ID to inspect its group size.</p>
+<div class="slots" id="slotGrid"></div>
+<div id="chances"></div>
+<div class="choice"><div class="keys"><label for="lookup">Find enemy ID</label><input id="lookup" type="number" min="0" max="255" placeholder="0 to 255"><button id="lookupBtn">Find rows</button></div>
+<div id="found" role="status" class="hint"></div></div>
+<button class="jump" data-pc="8004AEA4">8004AEA4 &nbsp; View enemy selector &#8599;</button>
+</article>
+<div>
+<article>
+<div class="tag">Trigger check</div><h2>Will a battle start?</h2>
+<div class="line" style="margin-top:16px"><label for="modeCheck">Dungeon rule</label><select id="modeCheck"><option>Meter</option><option>Alternate</option></select></div>
+<div id="normal"><div class="line" style="margin-top:14px"><label for="charge">Encounter meter</label><b id="meterNum"></b></div><input id="charge" type="range" min="0" max="2550" value="1000"><div class="scale"><span>0</span><span>2,550</span></div></div>
+<div id="alt" hidden><div class="line"><label for="rate">Area rate</label><b id="rateNum"></b></div><input id="rate" type="range" min="0" max="255" value="102">
+<div class="line"><label for="param">Area parameter</label><b id="paramNum"></b></div><input id="param" type="range" min="0" max="127" value="20"></div>
+<label class="check"><input id="boost" type="checkbox"> Apply the 1.5&times; facing modifier</label>
+<div class="result" aria-live="polite"><div id="odds" class="hero"></div><div id="fraction"></div><div class="meter"><i id="bar"></i></div></div>
+<p id="formula" class="hint"></p><p class="hint">Assumes a uniform draw after all eligibility checks pass. Actual frequency depends on movement, map data and game flags.</p>
+<button class="jump" id="ruleLink" data-pc="8004F154"></button>
+</article>
+<article class="wider">
+<div class="tag">Group size</div><h2 id="enemy"></h2><p class="hint" id="groupHint"></p>
+<div id="sizes" class="group" aria-live="polite"></div><p class="hint">Enemies in one group, conditional on this ID being chosen.</p>
+<button class="jump" data-pc="8004AF6C">8004AF6C &nbsp; View count rule &#8599;</button>
+</article>
+</div></div>
+<article class="wider"><div class="tag">Trace the code</div><h2>From a step to combat</h2>
+<div class="steps">
+<div><small>01 / Dungeon</small><h3>Check the step</h3><p>The step handler updates the meter, checks the tile, then chooses a rule using flag 248. If needed, a turn finishes before the battle request.</p><button class="jump" data-pc="800303C0">800303C0 &#8599;</button></div>
+<div><small>02 / Scene</small><h3>Consume the request</h3><p>The battle callback sets bit 5. The dungeon scene reads it once and clears it. Scene 1 points into block 0 of DATA.BIN.</p><button class="jump" data-pc="8002F7A0">8002F7A0 &#8599;</button></div>
+<div><small>03 / Formation</small><h3>Fill enemy slots</h3><p>The ordinary path selects an ID and group size. Enemy slots begin at 16. A separate two-group path starts a second group at 20.</p><button class="jump" data-pc="801189EC">801189EC &#8599;</button></div>
+<div><small>04 / Combat</small><h3>Hand off control</h3><p>Five setup states lead to a dispatcher with 17 entries. Its individual combat commands still need tracing.</p><button class="jump" data-pc="80118F8C">80118F8C &#8599;</button></div>
+</div></article>
+<details><summary>What is verified?</summary><p>The explorer uses static disc data and the tested selection formulas. The 56 rows come from the space before the next table. Row numbers are zero-based and are not dungeon names. Enemy IDs are decimal. A given playthrough may never reach some rows.</p><p>Tests use controlled calls for position, a secondary region result, random input, the facing modifier and some stat helpers. No live game session was recorded. All addresses here refer to English v1.1. Keep the generated map private.</p></details>
+</div>
+<script>
+function connectBattle(){
+ const [tables,codes,deltas]=/*ENCOUNTERS*/null;
+ const colors=['#77e2c9','#f7c674','#a8baff','#f39d9e','#80caf4','#c9e791','#c6a1e9','#efa6cb','#90d2ae','#fbab77','#9ddbe0','#e4dc91','#d2bcec','#e49479','#9badc7','#e7efef'];
+ const by=id=>document.getElementById(id), pct=n=>Number((100*n).toFixed(2))+'%';
+ function view(show){
+  by('lab').hidden=show;by('index').hidden=!show;
+  by('homeBtn').setAttribute('aria-pressed',!show);by('indexBtn').setAttribute('aria-pressed',show);
+  window.scrollTo(0,0);
+ }
+ by('homeBtn').onclick=()=>view(false);by('indexBtn').onclick=()=>view(true);
+ for(const b of document.querySelectorAll('#lab .jump'))b.onclick=()=>{
+  by('clear').click();by('query').value=b.dataset.pc;
+  const target=all.find(r=>r[1]===b.dataset.pc && r[3]==='Battle');
+  if(target){by('mod').value=target[0];selected=target[0]+target[1];}by('query').dispatchEvent(new Event('input'));view(true);
+ };
+ const pick=by('tableNum');
+ tables.forEach((_,i)=>pick.add(new Option('Row '+i,i)));
+ function display(idx,id){
+  pick.value=idx;by('backRow').disabled=idx===0;by('nextRow').disabled=idx===55;
+  const t=tables[idx],unique=[...new Set(t)],weight=e=>t.filter(x=>x===e).length;
+  unique.sort((a,b)=>weight(b)-weight(a)||a-b);
+  if(!unique.includes(id))id=unique[0];
+  const style=e=>' style="--shade:'+colors[unique.indexOf(e)]+'" aria-pressed="'+(e===id)+'" data-id="'+e+'"';
+  by('slotGrid').innerHTML=t.map((e,i)=>'<button'+style(e)+' title="Slot '+i+' / Enemy '+e+'">'+e+'</button>').join('');
+  by('chances').innerHTML=unique.map(e=>'<button class="pick"'+style(e)+'><span>ID '+e+'</span><div class="meter"><i style="width:'+pct(weight(e)/16)+'"></i></div><span>'+pct(weight(e)/16)+'</span></button>').join('');
+  for(const b of document.querySelectorAll('[data-id]'))b.onclick=()=>display(idx,+b.dataset.id);
+  const k=codes[id],counts=Array(8).fill(0);
+  for(const d of deltas)counts[(k>=8?k-7:Math.min(8,Math.max(1,k+d)))-1]++;
+  by('enemy').textContent='Enemy '+id+'  /  '+weight(id)+' of 16 slots';
+  by('groupHint').textContent=k>=8?'Code '+k+' always gives '+(k-7)+'. The game skips the size draw.':'Code '+k+' uses a second draw. Eight offsets range from −3 to +3, with zero twice. The result stays between 1 and 8.';
+  by('sizes').innerHTML=counts.map((n,i)=>'<div><strong>'+(n?pct(n/8):'')+'</strong><i style="height:'+(2+n*7)+'px"></i>'+(i+1)+'</div>').join('');
+ }
+ pick.onchange=()=>display(+pick.value);
+ by('backRow').onclick=()=>display(+pick.value-1);by('nextRow').onclick=()=>display(+pick.value+1);
+ by('lookupBtn').onclick=()=>{
+  const id=by('lookup').valueAsNumber, matches=tables.map((r,i)=>r.includes(id)?i:-1).filter(i=>i>=0);
+  by('found').textContent=matches.length?'Enemy '+id+' appears in ':'Enter an ID from the tables. Try 113.';
+  for(const i of matches){const b=document.createElement('button');b.textContent='Row '+i;b.className='jump';b.style.marginRight='9px';b.onclick=()=>display(i,id);by('found').append(b)}
+  if(matches.length)display(matches[0],id);
+ };
+ by('lookup').onkeydown=e=>{if(e.key==='Enter')by('lookupBtn').click()};
+ function recalc(){
+  const alt=by('modeCheck').selectedIndex===1,mult=by('boost').checked?1.5:1;
+  by('normal').hidden=alt;by('alt').hidden=!alt;
+  const meter=+by('charge').value,rate=+by('rate').value,param=+by('param').value;
+  by('meterNum').textContent=meter;by('rateNum').textContent=rate;by('paramNum').textContent=param;
+  const limit=alt?16:256,adjusted=Math.floor(mult*(alt?rate:meter)),scale=10+Math.floor((param+5)/4);
+  let n=0;for(let i=0;i<limit;i++)if(alt?adjusted+scale*i>=255:10*i<adjusted)n++;
+  by('odds').textContent=pct(n/limit);by('bar').style.width=pct(n/limit);by('fraction').textContent=n+' of '+limit+' possible draws trigger a battle';
+  by('formula').textContent=alt?'A draw from 0 to 15 passes when '+adjusted+' + '+scale+' × draw reaches 255.':'A draw from 0 to 255 passes when 10 × draw is below '+adjusted+'.';
+  const pc=alt?'8004EF50':'8004F154';by('ruleLink').dataset.pc=pc;by('ruleLink').textContent=pc+'   View trigger rule ↗';
+ }
+ for(const id of ['modeCheck','boost','rate','param','charge'])by(id).oninput=recalc;
+ display(0);recalc();
+}
+</script>

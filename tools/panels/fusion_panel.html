@@ -1,0 +1,164 @@
+<style>
+#fusion{--paper:#111c2b;--edge:#314259;--amber:#f5cf89;font-variant-numeric:tabular-nums}
+#fusion .fxrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#fusion .fxsub{font:600 12px/1.5 monospace;letter-spacing:1.1px;text-transform:uppercase;color:var(--teal)}
+#fusion .fxexamples{margin:20px 0 16px}
+#fusion .fxexamples button,#fusion .smallbtn{font-size:13px;padding:6px 12px}
+#fusion .fxpanels{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+#fusion .fxcard{border:1px solid var(--edge);border-radius:13px;background:var(--paper);padding:21px;min-width:0}
+#fusion .fxinput{margin-top:14px}
+#fusion select{width:100%;padding:10px 12px;margin:5px 0;background:#0b1420}
+#fusion label{font-size:14px;font-weight:600;color:#d5deeb}
+#fusion .fxminor{font:13px/1.55 system-ui;color:var(--dim);overflow-wrap:anywhere}
+#fusion .fxresult{background:linear-gradient(130deg,#173b3d,#122035 80%);border-color:#32645e}
+#fusion .fxresult[data-blocked=true]{background:linear-gradient(140deg,#422d29,#201d27);border-color:#71534d}
+#fusion .fxresult h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:10px 0 4px;overflow-wrap:anywhere}
+#fusion .fxresult ol{margin:10px 0 18px;padding-left:22px;font-size:15px}
+#fusion li{margin-bottom:8px;padding-left:6px}
+#fusion li::marker{color:var(--teal);font-family:monospace}
+#fusion .fxrule{border-top:1px solid #ffffff24;margin:18px 0;padding-top:15px}
+#fusion .fxprimary{background:#8de6d5;color:#0a2523;border:1px solid #8de6d5;font-weight:650}
+#fusion .fxprimary:hover{background:#b2faed}
+#fusion .fxtools{margin-top:16px}
+#fusion .fxflag{display:inline-flex;gap:7px;align-items:center;background:#0d1521;border-radius:6px;padding:5px 9px}
+#fusion input[type=checkbox]{min-width:0;width:16px;height:16px;accent-color:var(--teal)}
+#fusion input[type=range]{min-width:100px;accent-color:var(--teal);padding:0}
+#fusion .fxbetween{justify-content:space-between}
+#fusion details{margin:15px 0 0}
+#fusion summary{cursor:pointer;color:#c7d9eb}
+#fusion .fxrecipes{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:355px;overflow:auto;margin-top:10px}
+#fusion .fxrecipes button{font-size:14px;text-align:left}
+#fusion .fxrecipes button span{display:block;font-size:12px;color:var(--dim)}
+#fusion button:focus-visible,#fusion select:focus-visible{outline:2px solid white}
+@media(max-width:760px){#fusion .fxpanels,#fusion .fxrecipes{grid-template-columns:minmax(0,1fr)}#fusion .fxcard{padding:15px}}
+</style>
+<div id="fusion">
+<h1>Fusion lab</h1>
+<p class="intro">Choose two or three ingredients to trace the PlayStation fusion preview. Switch a flag or move the roll slider to see what changes.</p>
+<div class="fxrow fxexamples"><span class="fxsub">Try a recipe</span>
+<button id="fxFairy">Pixie + Angel</button><button id="fxFixed">Shiva</button><button id="fxShift">Element shift</button><button id="fxDog">Pascal</button><button id="fxTriple">Uriel &amp; flag 197</button><button id="fxRandom">Random roll</button></div>
+<div class="fxpanels">
+<div class="fxcard">
+<div class="fxrow fxbetween"><span class="fxsub">Ingredients</span><div class="fxrow"><button class="smallbtn" id="fxTwo" aria-pressed="true">Two</button><button class="smallbtn" id="fxThree" aria-pressed="false">Three</button></div></div>
+<div class="fxinput"><label for="fxA">First demon</label><select id="fxA"></select><div class="fxminor" id="fxInfoA"></div></div>
+<div class="fxinput"><label for="fxB">Second demon</label><select id="fxB"></select><div class="fxminor" id="fxInfoB"></div></div>
+<div class="fxinput" id="fxThird" hidden><label for="fxC">Third demon</label><select id="fxC"></select><div class="fxminor" id="fxInfoC"></div></div>
+<div class="fxrow fxbetween" style="margin-top:16px"><button id="fxSwap" class="smallbtn">Swap first two</button><button id="fxReset" class="smallbtn">Reset lab</button></div>
+<div class="fxrule">
+<div class="fxrow"><label for="fxRoll">Roll</label><input type="range" id="fxRoll" min="0" max="255" value="0"><b id="fxValue">0</b></div>
+<div class="fxminor" id="fxDraw"></div>
+</div>
+<details id="fxSettings"><summary id="fxFlagTitle">Story flags</summary>
+<p class="fxminor" style="margin:10px 0">These are simulated game switches. The events that set them still need tracing.</p>
+<div class="fxrow" id="fxFlags"></div><div class="fxrow" style="margin-top:8px"><button id="fxOn" class="smallbtn">All on</button><button id="fxOff" class="smallbtn">All off</button></div></details>
+</div>
+<div class="fxcard fxresult" id="fxResult" aria-live="polite">
+<div class="fxrow fxbetween"><span class="fxsub" id="fxTag">Result</span><b id="fxLevel"></b></div>
+<h2 id="fxName"></h2><p id="fxJP" lang="ja"></p>
+<div class="fxrule"><span class="fxsub">How the game chose it</span><ol id="fxSteps"></ol></div>
+<div class="fxrow" id="fxLinks"><button id="fxOpen" class="fxprimary">View in compendium</button><button id="fxUse">Use as first</button></div>
+<div class="fxrule fxminor" id="fxTrace"></div>
+<button class="smallbtn" id="fxMap">View routine in function map ↗</button>
+</div></div>
+<div class="fxcard fxtools">
+<div class="fxrow fxbetween"><h2>Find a pair</h2><span class="fxsub">Reverse lookup</span></div>
+<p class="fxminor">Choose a target to see pairs at the current flag and roll settings. Select a recipe to load it above. The list checks both orders and starts with the lowest maximum ingredient level.</p>
+<div style="margin-top:12px"><label for="fxGoal">Desired result</label><select id="fxGoal"></select></div>
+<div id="fxCount" class="fxminor" aria-live="polite"></div><div id="fxRecipes" class="fxrecipes"></div><button id="fxMore" class="smallbtn" hidden>Show more</button>
+</div>
+<details><summary>What this preview covers</summary>
+<p class="fxminor">The lab uses English v1.1 tables and working English names alongside Japanese labels. The input range covers IDs 0–254 and Pascal (308). It includes hypothetical inputs the party menu may never offer. Duplicate IDs are excluded. ID 255 means no result. The preview does not simulate ownership, level requirements, accidents, inheritance or the final recruitment step.</p>
+<p class="fxminor">The slider supplies the first random byte. When the routine needs another draw, the simulator supplies 113. The game can draw a different value. The recipe finder uses the same settings. No save file is read or changed.</p>
+</details>
+</div>
+<script>
+/*FUSION_LOGIC*/
+function connectFusion(){
+ const db=/*FUSION_DATA*/null;
+ const {U,flags,preview}=fusionEngine(db),by=id=>document.getElementById(id),f=k=>by('fx'+k);
+ const put=(k,v)=>f(k).textContent=v;
+ const list=db.units.filter(x=>x.id!==255).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+ const inputs=['A','B','C'],label=x=>x.name+' · '+(x.lv?'Lv '+x.lv+' · ':'')+'#'+x.id;
+ const checks=flags.map(n=>{
+  const row=document.createElement('label'),c=document.createElement('input');
+  row.className='fxflag';c.type='checkbox';c.id='fxFlag'+n;c.onchange=refresh;
+  row.append(c,document.createTextNode(String(n)));f('Flags').append(row);return c;
+ });
+ const mode=()=>f('Third').hidden?2:3;
+ const bits=()=>checks.reduce((v,c,i)=>v|(c.checked?1<<i:0),0);
+ const ids=()=>inputs.slice(0,mode()).map(k=>+f(k).value);
+ const roll=()=>+f('Roll').value;
+ let current=255,cacheKey='',index,results=[],page=0;
+ for(const k of [...inputs,'Goal']){
+  for(const x of list)if(k!=='Goal'||x.id!==308)f(k).add(new Option(label(x),x.id));
+  f(k).onchange=k==='Goal'?lookup:render;
+ }
+ function setMode(n){
+  f('Third').hidden=n===2;f('Two').setAttribute('aria-pressed',n===2);f('Three').setAttribute('aria-pressed',n===3);
+ }
+ function load(a){setMode(a.length);a.forEach((x,i)=>f(inputs[i]).value=x);render()}
+ function render(){
+  const a=ids(),valid=new Set(a).size===a.length;
+  a.forEach((x,i)=>put('Info'+inputs[i],db.races[U[x].r]+'  /  '+U[x].jp));
+  const z=valid?preview(a,bits(),roll()):{id:255,steps:['Choose a different demon in each slot.'],draws:0};
+  current=z.id;const d=U[current],none=current===255;
+  f('Result').dataset.blocked=none;f('Links').hidden=none;
+  put('FlagTitle','Story flags · '+checks.filter(c=>c.checked).length+' of 7 on');
+  put('Tag',none?'Preview unavailable':db.races[d.r]+'  /  ID '+current);
+  put('Name',none?(valid?'No fusion':'Repeated ingredient'):d.name);
+  put('Level',none?'':'Lv '+d.lv);put('JP',none?'':d.jp);
+  put('Steps','');
+  for(const line of z.steps){const li=document.createElement('li');li.textContent=line;f('Steps').append(li)}
+  put('Value',roll());put('Draw',!z.draws?'This preview uses no random draw.':z.draws===1?'The preview uses this roll.':'The preview also uses 113 for a second draw.');
+  put('Trace',valid?'OV2  /  '+(a.length===2?'8011CE7C':'8011D68C')+'  /  Output '+current+'  /  Type '+z.kind:'Waiting for distinct IDs.');
+ }
+ function more(){
+  for(const [a,b] of results.slice(page,page+50)){
+   const o=document.createElement('button'),sub=document.createElement('span');
+   o.textContent=U[a].name+' + '+U[b].name;
+   sub.textContent='ID '+a+'  /  ID '+b+'  ·  Lv '+(U[a].lv||'—')+' + '+(U[b].lv||'—');
+   o.append(sub);o.onclick=()=>{load([a,b]);by('fusion').scrollIntoView({block:'start'})};f('Recipes').append(o);
+  }
+  page+=50;f('More').hidden=page>=results.length;
+ }
+ function lookup(){
+  const key=bits()+'-'+roll();
+  if(key!==cacheKey){
+   index=Array.from({length:256},()=>[]);
+   const state=bits(),byte=roll();
+   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+    const a=list[i].id,b=list[j].id;
+    const x=preview([a,b],state,byte,false).id,y=preview([b,a],state,byte,false).id;
+    if(x!==255)index[x].push([a,b]);
+    if(y!==255&&x!==y)index[y].push([b,a]);
+   }
+   cacheKey=key;
+  }
+  results=index[+f('Goal').value].slice();
+  const lv=p=>Math.max(U[p[0]].lv,U[p[1]].lv);
+  results.sort((a,b)=>lv(a)-lv(b));
+  put('Count',results.length?results.length+' matching '+(results.length===1?'pair':'pairs'):'No pair found with these settings. Three-way fusions are separate.');
+  page=0;put('Recipes','');more();
+ }
+ function refresh(){render();lookup()}
+ function toggle(mask){checks.forEach((c,i)=>c.checked=!!(mask&(1<<i)));refresh()}
+ function reset(){f('Roll').value=0;f('Goal').value=12;f('Settings').open=false;f('C').value=111;load([113,41]);toggle(0)}
+ f('Two').onclick=()=>{setMode(2);render()};
+ f('Three').onclick=()=>{setMode(3);render()};
+ f('Swap').onclick=()=>{const [a,b,...c]=ids();load([b,a,...c])};
+ f('Roll').oninput=render;f('Roll').onchange=lookup;
+ f('On').onclick=()=>toggle(127);f('Off').onclick=()=>toggle(0);
+ f('Reset').onclick=reset;f('Fairy').onclick=()=>load([113,41]);f('Fixed').onclick=()=>load([72,53]);
+ f('Shift').onclick=()=>load([113,62]);f('Dog').onclick=()=>load([308,113]);
+ f('Random').onclick=()=>load([175,113]);
+ f('Triple').onclick=()=>{load([35,36,37]);f('Settings').open=true;toggle(bits()|8)};
+ f('Open').onclick=()=>{by('bookBtn').click();by('bookClear').click();by('bookSearch').value=current;by('bookSearch').oninput()};
+ f('Use').onclick=()=>{const x=current;load([x,x===113?41:113])};
+ f('More').onclick=more;
+ f('Map').onclick=()=>{
+  by('indexBtn').click();by('clear').click();by('mod').value='OV2';
+  by('query').value=mode()===2?'8011CE7C':'8011D68C';by('query').dispatchEvent(new Event('input'));
+ };
+ reset();
+}
+</script>

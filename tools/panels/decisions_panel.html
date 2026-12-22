@@ -1,0 +1,134 @@
+<style>
+#ai .toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+#ai .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#ai .toolbar select{font-weight:600;color:var(--teal)}
+#ai .state{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+#ai .state label{padding:8px;background:#19273a;border-radius:6px;display:flex;align-items:center;gap:6px}
+#ai input[type=checkbox]{min-width:0;flex:none;accent-color:var(--teal)}
+#ai .hero{font-size:clamp(24px,2.5vw,31px);margin:4px 0 9px;letter-spacing:-.7px}
+#ai .line{margin:8px 0;flex-wrap:wrap}
+#ai .odds{display:flex;height:15px;border-radius:4px;overflow:hidden;gap:2px;margin:15px 0 12px}
+#ai .odds i{background:var(--color)}
+#ai .legend{display:grid;grid-template-columns:minmax(90px,1fr) 70px 75px;gap:10px;font:14px/1.9 monospace}
+#ai .legend span:nth-child(3n+2),#ai .legend span:nth-child(3n+3){text-align:right}
+#ai .legend span:nth-child(3n+2){color:var(--dim)}
+#ai .score{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#ai .pill{font:600 13px monospace;color:#f6cf8d}
+#ai .hint{margin:9px 0 5px}
+#ai .jump{margin-right:14px}
+#ai .cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:880px){#ai .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){#ai .state,#ai .score{grid-template-columns:1fr}}
+</style>
+<div id="ai">
+<h1>Enemy AI &amp; Talk</h1>
+<p class="intro">Explore the English PlayStation battle routines. Start with ID 113 and turn on <b>Injured ally</b>. The same roll now produces a different command. Each card isolates one stage of the game.</p>
+<div class="toolbar"><label for="dId">Enemy record</label><select id="dId"></select><button id="dReset">Reset examples</button><span id="dMeta" class="pill"></span></div>
+<div class="grid">
+<article>
+<div class="cardhead"><div class="tag">01 &nbsp; / &nbsp; Action selection</div><span id="dRow" class="pill"></span></div>
+<h2>What will the enemy do?</h2>
+<div class="line"><label for="dRoll">Action roll</label><b id="dRollN"></b></div><input id="dRoll" type="range" min="0" max="255" value="224">
+<div class="state"><label><input id="dHurt" type="checkbox">Injured ally</label><label><input id="dSick" type="checkbox">Afflicted ally</label><label><input id="dBlock" type="checkbox">Spell blocked · bit 4</label><label><input id="dSkip" type="checkbox">Cannot act · bit 8</label></div>
+<div class="line" id="dLimit" hidden><label for="dCycle">Skill 117 counter</label><select id="dCycle"><option>0</option><option>1</option><option>2</option><option>Flag 248 set</option></select></div>
+<div class="result"><div class="hero" id="dAction" aria-live="polite"></div><p id="dWhy"></p></div>
+<div class="odds" id="dBars"></div><div class="legend" id="dOdds"></div>
+<p class="hint">Final command counts across all 256 byte values with these conditions held fixed. The acting enemy is healthy. Ally checks include the actor. Colours indicate separate commands.</p>
+<button class="jump" data-pc="8011D5D8">8011D5D8 &nbsp; Enemy commands ↗</button><button class="jump" data-pc="8011D7EC">8011D7EC &nbsp; Support ↗</button>
+</article>
+<article>
+<div class="cardhead"><div class="tag">02 &nbsp; / &nbsp; Negotiation</div><span id="dTradeRow" class="pill"></span></div>
+<h2>What changes hands?</h2>
+<div class="line"><label for="dDirection">Script action</label><select id="dDirection"><option>Request from party</option><option>Gift to party</option></select></div>
+<div class="line"><label for="dTypeRoll">Category roll</label><b id="dTypeN"></b></div><input id="dTypeRoll" type="range" min="0" max="255" value="40">
+<div class="line"><label for="dAmountRoll">Second roll, if used</label><b id="dAmountN"></b></div><input id="dAmountRoll" type="range" min="0" max="255" value="3">
+<div class="state"><label id="dHaveLabel"><input id="dHave" type="checkbox" checked>Enough to pay</label><label id="dDoubleLabel"><input id="dDouble" type="checkbox">Double cost · flag 234</label><label id="dMaxLabel" hidden><input id="dMax" type="checkbox">Item stack at 99</label></div>
+<div class="result"><div class="hero" id="dTrade" aria-live="polite"></div><p id="dTradeWhy"></p></div>
+<p class="hint">This example starts after a script has chosen an exchange. It assumes room for currency. Some IDs may never reach this branch in the game.</p>
+<button class="jump" data-pc="800575E4">800575E4 &nbsp; Request ↗</button><button class="jump" data-pc="80057BF4">80057BF4 &nbsp; Payment ↗</button><button class="jump" data-pc="800573D0">800573D0 &nbsp; Gift ↗</button>
+</article>
+</div>
+<article class="wider">
+<div class="cardhead"><div class="tag">03 &nbsp; / &nbsp; Dialogue checks</div><select aria-label="Script mode" id="dMode"><option>Mode 0</option><option>Mode 1</option><option>Mode 2</option></select></div>
+<h2>Which branch does the script take?</h2>
+<p class="hint">Each group stores two scores. A and B are working names. These independent checks show when the script jumps to another location. A jump alone says nothing about recruitment.</p>
+<div class="score">
+<div><div class="line"><label for="dA">Score A</label><b id="dAN"></b></div><input id="dA" type="range" min="0" max="31" value="8"><div class="hero" id="dAResult"></div><p id="dAText"></p><button class="jump" data-pc="800571F0">800571F0 &nbsp; Check A ↗</button></div>
+<div><div class="line"><label for="dB">Score B</label><b id="dBN"></b></div><input id="dB" type="range" min="0" max="31" value="8"><div class="hero" id="dBResult"></div><p id="dBText"></p><button class="jump" data-pc="800572BC">800572BC &nbsp; Check B ↗</button></div>
+</div></article>
+<p class="hint">294 record slots, including possible placeholders. IDs are decimal. Use Battle explorer for encounter locations by row and Function map for code references. The original dialogue text and full recruitment sequence remain unverified.</p>
+</div>
+<script>
+(()=>{
+ const [records,patterns,types,requests,gifts,points]=/*DECISIONS*/null;
+ const at=x=>document.getElementById('d'+x),put=(x,v)=>at(x).textContent=v,num=x=>+at(x).value,on=x=>at(x).checked;
+ const pick=(row,v)=>row.findIndex(t=>t>0&&v<=t);
+ records.forEach(([level],i)=>at('Id').add(new Option('ID '+i+' · Lv '+level,i)));
+ function refresh(){
+  const [level,cls,row,skills,trade,item,profile]=records[num('Id')];
+  const busy=on('Skip'),blocked=on('Block'),hurt=on('Hurt'),sick=on('Sick'),cycle=at('Cycle').selectedIndex;
+  put('Meta','Class '+cls+'  /  Talk profile '+profile);put('Row','Pattern '+row);
+  put('TradeRow',trade?'Exchange row '+(trade-1):'No exchange row');
+  at('Limit').hidden=!skills.includes(117);
+  put('RollN',num('Roll'));put('TypeN',num('TypeRoll'));put('AmountN',num('AmountRoll'));
+  function decide(v){
+    const attack='Basic attack';
+    if(busy)return ['Skipped','The routine leaves this slot alone and consumes no action roll.'];
+    const c=pick(patterns[row],v);
+    if(!c)return [attack,'The roll selects the basic attack directly.'];
+    const s=skills[c-1],why='Slot '+c+' selects skill '+s+'. ';
+    if(s>=118||(s>=106&&s<=114))return [attack,why+'This ID falls outside the allowed skill ranges.'];
+    if(s<64&&blocked)return [attack,why+'The actor’s condition blocks this spell.'];
+    if(types[s]===128&&!hurt)return [attack,why+'Nobody eligible is missing HP.'];
+    if(types[s]===130&&!sick&&!blocked)return [attack,why+'No eligible unit has a condition.'];
+    if(s===117&&(cycle===1||cycle===2))return [attack,why+'The shared counter suppresses this use.'];
+    return [(s<64?'Spell ':'Skill ')+s,why+(types[s]===128?'The first injured ally qualifies.':types[s]===130?'The first afflicted ally qualifies.':s===117&&cycle!==3?'The shared counter permits this use.':'The skill remains selected.')];
+  }
+  const [action,reason]=decide(num('Roll'));put('Action',action);put('Why',reason);
+  const counts=new Map();
+  for(let v=0;v<256;v++){const [k]=decide(v);counts.set(k,(counts.get(k)||0)+1)}
+  put('Bars','');put('Odds','');
+  let idx=0;
+  for(const [k,n] of counts){
+    const color=['#78e4cd','#e9bb76','#9fb5ff','#f598ad'][idx++];
+    const bar=document.createElement('i');bar.style.flex=n;bar.style.background=color;at('Bars').append(bar);
+    for(const s of [k,n+'/256',Number((100*n/256).toFixed(2))+'%']){
+      const span=document.createElement('span');span.textContent=s;if(s===k)span.style.color=color;at('Odds').append(span);
+    }
+  }
+  const gift=at('Direction').selectedIndex===1,second=num('AmountRoll');
+  at('MaxLabel').hidden=!gift;at('HaveLabel').hidden=at('DoubleLabel').hidden=gift;
+  let result='No exchange',reason2='Class '+cls+' has no assigned exchange table.';
+  if(trade){
+    let k=pick((gift?gifts:requests)[trade-1],num('TypeRoll')),gain=2,detail='';
+    if(gift&&k>=2&&on('Max')){detail='The stack is full. ';k=k===3?1:0}
+    if(k<2){
+      const base=k?4*level:Math.max(1,8*level);
+      const n=gift?Math.max(1,10*base+second%16):(base*(4+second%4)+1)*(on('Double')?2:1);
+      result=n+(k?' MAG':' money');
+    }else{
+      const id=k===2?178:k===4?180:gift?item:228+second%12;
+      result='Item '+id;gain=k===2?3:k===4?5:points[second%12];
+    }
+    reason2=detail+(gift?'The party receives this gift.':on('Have')?'Payment adds '+gain+' to the selected score, capped at 31.':'Payment fails. The script takes the alternate branch without raising a score.');
+  }
+  put('Trade',result);put('TradeWhy',reason2);
+  const m=at('Mode').selectedIndex,n=m===2?8:4;
+  for(const key of ['A','B']){
+    const score=num(key),base=(key==='A'?[6,10,14]:[7,13,16])[m];
+    const hits=Math.min(n,Math.max(0,base+n-score-(key==='A'?1:0)));
+    put(key+'N',score);put(key+'Result',100*hits/n+'% jump');
+    put(key+'Text',hits+' of '+n+' rolls. Jump if the score is '+(key==='A'?'below ':'at or below ')+'a threshold from '+base+' to '+(base+n-1)+'.');
+  }
+ }
+ function reset(){
+  for(const [key,value] of Object.entries({Id:113,Roll:224,TypeRoll:40,AmountRoll:3,A:8,B:8}))at(key).value=value;
+  for(const key of ['Hurt','Sick','Block','Skip','Double','Max','Have'])at(key).checked=key==='Have';
+  for(const key of ['Mode','Direction','Cycle'])at(key).selectedIndex=0;
+  refresh();
+ }
+ at('Reset').onclick=reset;
+ for(const ev of ['input','change'])document.getElementById('ai').addEventListener(ev,refresh);
+ reset();
+})();
+</script>
