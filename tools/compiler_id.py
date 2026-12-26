@@ -61,6 +61,8 @@ def link(obj,fn,addr,symbols):
         t=r['target']
         if t['kind']=='symbol':
             v=symbols[t['name']]+t['addend']
+        elif t['kind']=='section' and t['section'] in ('.rdata', '.sdata'):
+            v = obj.get('placements', {})[fn['name'], t['section'], t['offset']]
         elif t['kind']=='section' and t['section']=='.text':
             label=t.get('label','')
             if label in symbols:

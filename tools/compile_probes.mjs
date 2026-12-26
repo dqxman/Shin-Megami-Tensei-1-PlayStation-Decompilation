@@ -19,7 +19,9 @@ try {
           const section = a.object.sections.find(s=>s.name==='.text');
           if(!section || a.object.functions.some(f=>f.section!=='.text')) throw Error('Unexpected section');
           result.push({unit,opt,layout,gpSize,aspsxVersion,functions:a.object.functions,
-                       words:Array.from(section.words),relocations:section.relocations});
+                       words:Array.from(section.words),relocations:section.relocations,
+                       dataSections:a.object.sections.filter(s=>['.rdata','.sdata'].includes(s.name))
+                         .map(s=>({name:s.name,bytes:Array.from(s.bytes),relocations:s.relocations}))});
         }
       }
     }

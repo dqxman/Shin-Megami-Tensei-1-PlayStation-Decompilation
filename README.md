@@ -8,15 +8,18 @@ The long-term goal is a playable PC rebuild. Ideas for later include language se
 
 ## Matching progress
 
-**171 of 184 sampled functions** match byte for byte as of December 22, 2026. The sample favors short functions. Whole-game coverage is still unknown.
+**10.004066% provisional code coverage** as of December 26, 2026. The English v1.1 build matches 81,680 of 816,468 mapped program bytes. All 658 sampled functions match byte for byte on both discs. The full function count is unknown.
 
-| English v1.1 sample | Exact functions | Bytes in exact functions |
-| --- | ---: | ---: |
-| Resident program | 103 / 116 | 4,828 / 7,020 |
-| Four overlays combined | 68 / 68 | 4,220 / 4,220 |
-| **Total** | **171 / 184** | **9,048 / 11,240** |
+| Region | Exact functions | Matching bytes | Mapped bytes |
+| --- | ---: | ---: | ---: |
+| Resident program | 442 | 44,348 | 567,344 |
+| Eight overlays combined | 216 | 37,332 | 217,820 |
+| English extension | 0 | 0 | 31,304 |
+| **Total** | **658** | **81,680** | **816,468** |
 
-All 13 remaining differences in this sample are in the resident program. See [the open functions and comparison method](docs/MATCHING.md). The project keeps sample reports local until we can measure progress against a verified inventory of the game code.
+The archive request processor added 768 matching bytes and took the project over 10%. Other additions include controller polling, TIM image uploads and run-length decompression. See [the matching notes](docs/MATCHING.md) for the regional breakdown and verification steps.
+
+Coverage counts only exact, non-overlapping code ranges. The provisional denominator includes SDK code, padding and the entire English extension. The Japanese comparison adds no extra credit. The percentage measures mapped bytes. A playable PC build remains a separate goal.
 
 ## Reproduce the comparison
 
@@ -33,6 +36,8 @@ python tools/test_matching_build.py "D:\Discs"
 The first build checks for two pinned compiler packages in `build/npm/` and your Downloads folder. It fetches any missing archives from npm and verifies their SHA-512 hashes. Set `SMT_NODE` to the Node.js executable if discovery fails.
 
 Open the dashboard at the path printed by the build. The last successful build directory is recorded in `build/last-matching.txt`. The final check audits the comparison objects against both discs. Native objdiff verification is optional.
+
+To audit provisional coverage after the build, run `python tools/check_sample_spans.py "D:\Discs"`. The comparison dashboard covers the selected functions only. Keep its sample reports local.
 
 ### Windows shortcuts
 

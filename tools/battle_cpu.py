@@ -78,8 +78,15 @@ class Machine:
         self.log=[]
         self.dirty=set()
         r=[0]*32
-        r[4:4+len(args)]=[a&MASK for a in args]
-        r[28:32]=[GP,STACK,0x12343210,MASK]
+        for i, value in enumerate(args[:4]):
+            r[4+i] = value & MASK
+        # MIPS o32 reserves four argument words before the first stack argument.
+        sp = STACK
+        if len(args) > 4:
+            sp -= (4*len(args)+7) & ~7
+            for i, value in enumerate(args[4:], 4):
+                self.put(sp+4*i, value)
+        r[28:32]=[GP,sp,0x12343210,MASK]
         r[16:24]=range(100,108)
         if name=="skill_base":r[17]=args[1]&MASK
         saved=r[16:24]+r[28:31]
@@ -114,6 +121,9 @@ class Machine:
                 elif f==6:r[d]=y>>(x&31)
                 elif f==7:r[d]=(signed(y)>>(x&31))&MASK
                 elif f==8:branch=x
+                elif f==9:  # JALR links past the delay slot.
+                    branch=x
+                    r[d]=(pc+8)&MASK
                 elif f==16:r[d]=hi
                 elif f==18:r[d]=lo
                 elif f in (24,25):

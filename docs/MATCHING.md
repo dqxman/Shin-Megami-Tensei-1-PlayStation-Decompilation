@@ -2,41 +2,38 @@
 
 Double-click **Build-Matching.cmd** in the project folder. First [configure the disc folder](../README.md#windows-shortcuts) and install Python 3.10+ and Node.js 22+. Once you see **PASS - English v1.1 sample only**, the browser should open a local dashboard. You can close the console. The build does not push, register or upload anything.
 
-## December 22, 2026 checkpoint
+## December 26, 2026 checkpoint
 
-| English v1.1 sample | Exact functions | Bytes in exact functions |
-| --- | ---: | ---: |
-| Previous build, reproduced before changes | 104 / 177 | 4,180 / 11,068 |
-| Same ranges with revised C | 164 / 177 | 8,876 / 11,068 |
-| Seven additional routines | 7 / 7 | 172 / 172 |
-| Expanded sample | 171 / 184 (92.93%) | 9,048 / 11,240 (80.50%) |
+The comparison expanded from 171 exact functions in the December 22 sample to 658 exact functions. The latest build has zero unlinked functions. The archive request processor at 0x80019958 accounts for the newest 768 bytes. Its nine-entry dispatch table is checked separately and excluded from code coverage.
 
-All 104 previous matches survived. The dashboard can filter the 60 new matches on the original sample separately from the seven newly mapped routines. The sample favors short functions and gives no whole-game percentage. Japanese disc ranges serve as a cross-check and contribute no additional matches.
+| Region | Exact functions | Matching bytes | Mapped bytes |
+| --- | ---: | ---: | ---: |
+| Main | 442 | 44,348 | 567,344 |
+| OV0 | 157 | 28,340 | 53,568 |
+| OV1 | 3 | 392 | 35,432 |
+| OV2 | 36 | 6,824 | 29,740 |
+| OV3 | 0 | 0 | 4,828 |
+| OV4 | 20 | 1,776 | 50,460 |
+| OV5 | 0 | 0 | 15,168 |
+| OV6 | 0 | 0 | 9,232 |
+| OV7 | 0 | 0 | 19,392 |
+| English extension | 0 | 0 | 31,304 |
+| **Total** | **658** | **81,680** | **816,468** |
 
-| Region | Exact functions | Bytes in exact functions |
-| --- | ---: | ---: |
-| Resident program | 103 / 116 | 4,828 / 7,020 |
-| OV0 | 29 / 29 | 1,356 / 1,356 |
-| OV1 | 3 / 3 | 392 / 392 |
-| OV2 | 18 / 18 | 1,112 / 1,112 |
-| OV4 | 18 / 18 | 1,360 / 1,360 |
+The resident code and each overlay have separate address ranges for accounting. Overlays may occupy the same runtime addresses. The total includes padding, SDK code and the entire English extension as unmatched until its internal boundaries are known. The full function count remains unknown. Only English v1.1 contributes to the percentage. The Japanese disc independently confirms all 658 code ranges.
 
 ## Continue from this build
 
-Edit the C sources under `matching/`. These started from the previous C89 probes. The matching build uses those files directly and applies the resident pointer layout before compilation. Keep the original `src/` routines for the earlier Clang behavior checks and compiler experiment. The historical `windows/Identify-Compiler.cmd` still targets 177 functions. The original range map comes from `tools/compiler_probes.py`. Additional ranges and cross-unit references live in `tools/build_matching.py`. The file `matching/previous.csv` records earlier identities and results for regression checks only.
+Edit the C inputs under `matching/`. The original 177-function experiment remains in `tools/compiler_probes.py`. The matching build incorporates later ranges and cross-unit references from `tools/build_matching.py` and `tools/additional_units.py`. The compiler generates 1,248 bytes of constants and dispatch tables checked against both discs.
 
-OV0 now includes the channel and profile accessors at 0x8012463C through 0x8012468B and score setters at 0x801246B4 and 0x80124700. The score adjustment routines call those setters after clamping to 0–31. The resident party effects reader at 0x8004C69C supplies the suppression check. Other gains include CD sector conversion, all three sampled equipment eligibility routines, the sampled combat turn queue, and the fusion recipe scan.
-
-The remaining 13 functions are all resident. Start with `area_parameter` at 0x8003A804 next to the matching `area_type`. Its final address calculation uses a different register. The gear accessors need a review of switch dispatch and jump-table relocations. Other open functions are `select_field`, `relative_turn`, `choose_column`, `skill_at`, `derive_stats`, `swap_slot`, `buy_value`, `sell_value`, `item_field` and `reset_unit`.
-
-Run these commands from the repository root with Python 3.10+ and Node.js 22+. Both discs must be available. The first run uses the two pinned npm archives from build/npm or Downloads, fetching them if needed. Both archives are hash-checked.
+After [building the sample](../README.md#reproduce-the-comparison), run the following with your own disc directory.
 
 ```powershell
-python tools/build_matching.py --no-open
-python tools/test_matching_build.py
+python tools/check_sample_spans.py "D:\Discs"
+python tools/test_checkpoint_658.py "D:\Discs"
 ```
 
-The second command reads the last successful build, parses each side's ELF symbols, compares the target bytes to both discs, and checks the exact results and progress archive. The 71,509 behavior cases cover twelve helpers only.
+The queue test compares the original and compiled routines against a model for 2,304 cases per disc. It checks allocation failure, temporary buffers, polling, timeout, retry, callbacks and wraparound. It simulates external services. These tests do not exercise physical hardware or gameplay.
 
 ## Local files
 
@@ -71,4 +68,4 @@ The script runs `objdiff-cli report generate -o native.json` in the generated pr
 
 ## Public tracking
 
-The [decompilati.onl project](https://decompilati.onl/projects/shin-megami-tensei-playstation-decompilation) is the public tracking page. The local report covers a selected sample. Before publishing progress, inventory the English executable and overlays, verify which ranges are code, and establish a reproducible total. The build does not submit reports.
+The [decompilati.onl project](https://decompilati.onl/projects/shin-megami-tensei-playstation-decompilation) tracks provisional English program spans. From a clean commit, run `python tools/program_progress.py "D:\Discs"` to rebuild, audit ranges and generate a local report in `build/tracking/`. The build does not submit reports. The dashboard and sample archive use only the sampled bytes as their denominator and must stay local.

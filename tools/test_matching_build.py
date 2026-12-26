@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import zipfile
 
-from build_matching import compare_previous, matching_units, require
+from build_matching import compare_previous, enemy_callback, item_targets, matching_units, require, skill_targets
 from compiler_id import DEFAULT, OUT, analyze, load, original, summary
 from mips_elf import functions
 
@@ -12,6 +12,10 @@ from mips_elf import functions
 def audit(out, root):
     units = matching_units()
     images = [analyze(*load(root, key))[0] for key in ('en-v1.1', 'jp')]
+    for image in images:
+        skill_targets(units, image)
+        item_targets(units, image)
+        enemy_callback(units, image)
     report = json.loads((out / 'progress/report.json').read_bytes())
     with zipfile.ZipFile(out / 'sample-progress.zip') as archive:
         require(sorted(archive.namelist()) == ['report.json', 'reports.json'], 'Unexpected files')
@@ -50,13 +54,10 @@ def audit(out, root):
     require((len(rows), counts['exact'], counts['bytes'], sum(r['original_bytes'] for r in rows))
             == tuple(int(totals[k]) for k in ('total_functions', 'matched_functions',
                                               'matched_code', 'total_code')), 'Totals disagree')
-    # Preserve the specific gains of this checkpoint while allowing future improvements.
-    open_main = set('select_field relative_turn area_parameter choose_column skill_at derive_stats '
-                    'swap_slot buy_value sell_value item_field set_gear get_gear reset_unit'.split())
+    # Every function in the 658-function checkpoint is now exact.
     for r in rows:
-        if r['result'] != 'exact':
-            require(r['region'] == 'Main' and r['function'] in open_main, 'Regression ' + str(r))
-    require(counts['exact'] >= 171 and counts['bytes'] >= 9048, 'Lost checkpoint matches')
+        require(r['result'] == 'exact', 'Regression ' + str(r))
+    require(counts['exact'] >= 658 and counts['bytes'] >= 81680, 'Lost checkpoint matches')
     print('PASS - disc ranges, ELF symbols, match flags and progress archive verified.', counts)
 
 
