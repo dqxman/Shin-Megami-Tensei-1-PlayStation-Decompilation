@@ -26,10 +26,13 @@ int has_cash(int n) {
 }
 
 int swap_slot(int person, int slot, int item, int row) {
-    int was = get_gear(person, slot);
+    int delta = -1, was;
+    if (item == -1)
+        delta = 1;
+    was = get_gear(person, slot);
     if (was != -1)
         change_count(was, 1);
-    change_count(item, item == -1 ? 1 : -1);
+    change_count(item, delta);
     set_gear(person, slot, item);
     if (row)
         refresh_row(person);
@@ -168,4 +171,63 @@ u8 *active_list(u8 *c) {
 
 int chosen(u8 *c) {
     return (c + H(active_list(c), 0x26))[0xd6c];
+}
+
+extern int wearer_code(int), alignment(int);
+extern u8 *message;
+
+/* Include worn items in the filter, but report the loose count. */
+
+typedef struct { u8 id, count; } BagEntry;
+typedef struct {
+    u8 before_bag[0xc08];
+    BagEntry bag[256];
+} ShopInventory;
+
+#define ITEMS (((ShopInventory *)party)->bag)
+
+int filter_owned(int mask, BagEntry *out) {
+    int i, count = 0;
+    for (i = 0; i < 256; i++) {
+        if (owned_count(ITEMS[i].id) && (category(ITEMS[i].id) & mask)) {
+            if (out)
+                *out++ = ITEMS[i];
+            count++;
+        }
+    }
+    return count;
+}
+
+int fits(int id, int person) {
+    int gender = 0, side = 0;
+    int sex, band, ok;
+    item_field(id, 0, &gender);
+    item_field(id, 1, &side);
+    sex = (short)wearer_code(person);
+    band = alignment(person);
+    ok = 0;
+    if ((sex == 0 && (gender & 128)) || (sex == 1 && (gender & 64))) {
+        if ((band == 0 && (side & 1)) || (band == 1 && (side & 2)) ||
+            (band == 2 && (side & 4)))
+            ok = 1;
+    }
+    return ok;
+}
+
+int has_gear(int list) {
+    const u8 *p = stock(list) + 1;
+    int count = *stock(list) + 1;
+    short i;
+    for (i = 0; i < (short)count; i++)
+        if (gear_mask(p[i]))
+            return 1;
+    return 0;
+}
+
+void message_total(int total) {
+    W(message, 0) = total;
+}
+
+void message_item(int id) {
+    H(message, 22) = id;
 }

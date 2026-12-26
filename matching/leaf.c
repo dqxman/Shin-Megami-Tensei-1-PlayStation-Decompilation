@@ -12,10 +12,10 @@ int pack_slot(int first, int second) {
 
 /* 0x8002258C. Selector zero preserves the old field. */
 int select_field(u32 value, u32 flags) {
-    u32 result = value;
+    u16 result = value;
     int selector = (flags >> 4) & 15u;
     if (selector > 0)
-        result = (result & 0xfe7fu) | (((selector - 1u) & 3u) << 7);
+        result = (value & 0xfe7fu) | (((selector - 1u) & 3u) << 7);
     return (short)result;
 }
 

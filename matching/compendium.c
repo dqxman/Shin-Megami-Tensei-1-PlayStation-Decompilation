@@ -112,13 +112,18 @@ const u16 *race_text(int id) {
 }
 
 void derive_stats(int level, const s8 *s, u16 *out) {
-    int str = s[0], intel = s[1], mag = s[2], vit = s[3], agi = s[4];
-    out[2] = 3 * str + rounded_div(vit, 4) + (level >= 20 ? level - 19 : 0);
-    out[3] = agi + rounded_div(str, 4);
-    out[6] = 2 * vit + rounded_div(str, 4) + (level / 2 >= 10 ? level / 2 - 9 : 0);
-    out[7] = agi + rounded_div(intel, 8);
-    out[8] = mag + rounded_div(intel, 8);
-    out[9] = intel + rounded_div(mag, 8);
+    int bonus = level - 20;
+    if (bonus >= 0) bonus++;
+    else bonus = 0;
+    out[2] = 3 * (u16)s[0] + rounded_div(s[3], 4) + bonus;
+    out[3] = s[4] + rounded_div(s[0], 4);
+    bonus = level / 2 - 10;
+    if (bonus >= 0) bonus++;
+    else bonus = 0;
+    out[6] = 2 * s[3] + rounded_div(s[0], 4) + bonus;
+    out[7] = s[4] + rounded_div(s[1], 8);
+    out[8] = s[2] + rounded_div(s[1], 8);
+    out[9] = s[1] + rounded_div(s[2], 8);
 }
 
 void refresh_stats(u8 *slot) {
